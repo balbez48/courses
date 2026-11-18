@@ -14,7 +14,9 @@ class Enrollment:
         self.status = status
 
     def __repr__(self):
-        return f"<Enrollment id={self.id} listener_id={self.listener_id} course_id={self.course_id} enrollment_date='{self.enrollment_date}' finish_date={self.finish_date} status={self.status}>"
+        return f"<Enrollment id={self.id} listener_id={self.listener_id} \
+        course_id={self.course_id} enrollment_date={self.enrollment_date}\
+        finish_date={self.finish_date} status={self.status}>"
     
 
 class BuilderEnrollment:

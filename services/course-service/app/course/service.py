@@ -1,7 +1,7 @@
 class CourseService:
-    def __init__(self, course_facade, course_repo):
-        self.course_facade = course_facade
-        self.course_repo = course_repo
+    def __init__(self, facade, repo):
+        self.course_facade = facade
+        self.course_repo = repo
 
     def add_course(self, data) -> dict:
         return self.course_facade.create_full_course(data)

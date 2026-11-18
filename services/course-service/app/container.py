@@ -3,8 +3,8 @@ from app.course.postgres import Record as CourseRecord
 from app.course.repository import LoggingCourseRepository, AuditRepository as CourseAuditRepository
 from app.course_lesson.postgres import Record as LessonRecord
 from app.course_lesson.repository import LoggingLessonRepository, AuditRepository as LessonAuditRepository
-from app.course.course_facade import CourseManagementFacade, CourseCreateData
-from app.course.course_service import CourseService
+from app.course.facade import CourseManagementFacade, CourseCreateData
+from app.course.service import CourseService
 
 def build_course_service(conn, user_id: int) -> CourseService:
     audit = CourseAuditRepository(conn)

@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends, Header
 from db.Database import Database
-from .course.course_service import CourseService 
-from .course.course_facade import LessonData, CourseCreateData
+from .course.service import CourseService 
+from .course.facade import LessonData, CourseCreateData
 from app.course.enrollment_client import EnrollmentServiceError
 from app.container import build_course_service
 
