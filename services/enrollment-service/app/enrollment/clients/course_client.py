@@ -8,8 +8,16 @@ class CourseServiceError(Exception):
 
 class CourseClient(ABC):
     @abstractmethod
+    def _get(self, path: str, params: dict | None = None):
+        """Выполняет GET-запрос к course-service"""
+
+    @abstractmethod
     def get_max_capacity(self, course_id: int) -> int:
-        """Получает количество мест на курсе"""
+        """Получает максимальную вместимость курса"""  
+
+    @abstractmethod
+    def check_course(self, course_id: int) -> int:
+        """Проверяет наличие курса"""
 
 
 class CourseAdapter(CourseClient):
@@ -25,13 +33,11 @@ class CourseAdapter(CourseClient):
         except (requests.RequestException, ValueError) as e:
             raise CourseServiceError(f"course-service: {e}") from e
 
-    def get_max_capacity(self, course_id: int) -> int:
+    def check_course(self, course_id: int) -> int:
         data = self._get(f'/courses/{course_id}')
         try:
             return int(data['max_capacity'])
         except (KeyError, TypeError, ValueError) as e:
             raise CourseServiceError(f'Неверный формат ответа: {data!r}') from e
-
-    
 
         

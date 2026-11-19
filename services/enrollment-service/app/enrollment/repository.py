@@ -3,13 +3,21 @@ from .models import Enrollment
 
 class EnrollmentRepository(ABC):
     @abstractmethod
+    def get_enrollments_by_listener(self, listener_id: int) -> list[Enrollment]:
+        """Метод для получения списка курсов, на которые записан слушатель"""
+
+    @abstractmethod
+    def get_enrollment(self, listener_id: int, course_id: int) -> Enrollment | None:
+        """Метод для получения записи о слушателе на курсе"""
+
+    @abstractmethod
+    def get_listeners_by_course(self, course_id: int) -> int:
+        """Метод для получения количества слушателей по ID курса и со статусом ENROLLED"""
+
+    @abstractmethod
     def add_record(self, record: Enrollment) -> Enrollment:
         """Метод для добавления записи в Enrollment"""
         
-    @abstractmethod
-    def remove_record(self, record_id: int) -> bool:
-        """Метод для удаления записи из Enrollment по ID"""
-
     @abstractmethod
     def edit_record(self, record_id: int, data: dict) -> Enrollment:
         """
@@ -58,19 +66,6 @@ class LoggingEnrollmentRepository(EnrollmentRepository):
         )
 
         return created_enrollment
-        
-    def remove_record(self, enrollment_id: int) -> bool:
-        is_deleted = self._wrapped.remove_record(enrollment_id)
-
-        if is_deleted:
-            self._log.log_action(
-                user_id=1,
-                action_type='DELETE',
-                entity_name='ENROLLMENT',
-                entity_id=enrollment_id
-            )
-
-        return is_deleted
     
     def edit_record(self, enrollment_id: int, data: dict) -> Enrollment:
         updated_enrollment = self._wrapped.edit_record(enrollment_id, data)
