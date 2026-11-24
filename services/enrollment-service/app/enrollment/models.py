@@ -38,8 +38,8 @@ class BuilderEnrollment:
         return self
 
     def set_course_id(self, course_id: int):
-            self._enroll.listener_id = course_id
-            return self
+        self._enroll.course_id = course_id
+        return self
 
     def reset(self):
         self._enroll = Enrollment()

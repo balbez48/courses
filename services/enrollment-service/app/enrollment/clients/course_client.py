@@ -27,13 +27,20 @@ class CourseAdapter(CourseClient):
 
     def _get(self, path: str, params: dict | None = None):
         try:
-            resp = requests.get(f"{self._url}{path}", params=params, timeout=self._timeout)
+            resp = requests.get(f"{self._url}{path}", params=params, timeout=self._timeout, headers={'x-user-id': '1'})
+            # данные передаются в строковом виде, поэтому нужно передавать в качестве x-user-id строку, а не число.
             resp.raise_for_status()
             return resp.json()
         except (requests.RequestException, ValueError) as e:
             raise CourseServiceError(f"course-service: {e}") from e
 
     def check_course(self, course_id: int) -> int:
+        data = self._get(f'/courses/{course_id}')
+        if not data:
+            return None
+        return data.get('id')
+
+    def get_max_capacity(self, course_id: int) -> int:
         data = self._get(f'/courses/{course_id}')
         try:
             return int(data['max_capacity'])

@@ -26,6 +26,10 @@ class UserAdapter(UserClient):
             raise UserServiceError(f"user-service: {e}") from e
 
 
+    def get_user_id(self, user_id: int) -> int:
+        pass
+
+
     
 
         

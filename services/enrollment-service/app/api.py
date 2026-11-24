@@ -6,10 +6,10 @@ from app.container import build_enrollment_service
 app = FastAPI()
 db = Database()
 
-def get_service(x_user_id: int = Header(...)):
+def get_service():
     conn = db._pool.getconn()
     try:
-        yield build_enrollment_service(conn)
+        yield build_enrollment_service(conn, user_id=1)  # Передаем user_id=1 для тестирования
     finally:
         db._pool.putconn(conn)
 
@@ -19,9 +19,18 @@ def get_service(x_user_id: int = Header(...)):
 def active_count(service: EnrollmentService = Depends(get_service)):
     return {"count": service.get_listeners_by_course().len()}
 
-# Эндпоинты для Users
 
-# Эндпоинты для фронта 
-@app.post('/enrollment/enroll/{listener_id}')
+
+
+@app.post('/enrollment/enroll/{listener_id}-{course_id}')
 def enroll_listener(listener_id: int, course_id: int, service: EnrollmentService = Depends(get_service)):
     return service.enroll_listener(listener_id, course_id)
+
+@app.get('/enrollment/courses/{listener_id}')
+def get_courses_for_listener(listener_id: int, service: EnrollmentService = Depends(get_service)):
+    return service.get_courses_for_listener(listener_id)
+
+
+@app.post('/enrollment/unenroll/{listener_id}-{course_id}')
+def unenroll_listener(listener_id: int, course_id: int, service: EnrollmentService = Depends(get_service)):
+    return service.unenroll_listener(listener_id, course_id)

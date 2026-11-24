@@ -1,3 +1,5 @@
+from .models import BuilderEnrollment
+
 class EnrollmentService:
     def __init__(self, repository, course_client, user_client):
         self.repository = repository
@@ -17,9 +19,15 @@ class EnrollmentService:
         active_listeners_count = self.repository.get_listeners_by_course(course_id)
         if active_listeners_count >= max_capacity:
             raise ValueError(f"Course with id={course_id} reached maximum capacity ({max_capacity})")
-        
-        enrollment = self.repository.add_record(listener_id, course_id)
-        return enrollment
+
+        builder = BuilderEnrollment()
+        builder.set_enrollment_id(listener_id)
+        builder.set_listener_id(listener_id)
+        builder.set_course_id(course_id)
+        builder.set_form_data(enrollment_date="2024-01-01", finish_date=None, status="ENROLLED")
+        enrollment = builder.build()
+
+        return self.repository.add_record(enrollment)
 
     # Метод будет дописан, когда будет готов сервис с пользователями и ролями. Пока что оставлю заглушку
     def get_listeners_by_course(self, course_id):
@@ -41,4 +49,4 @@ class EnrollmentService:
         enrollment = self.repository.get_enrollment(listener_id, course_id)
         if enrollment is None:
             raise ValueError(f"Listener with id={listener_id} is not enrolled in course with id={course_id}")
-        return self.repository.edit_record(enrollment.id, {"status": "CANCELLED "})
+        return self.repository.edit_record(enrollment.id, {"status": "CANCELLED"})

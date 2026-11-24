@@ -10,10 +10,10 @@ from app.container import build_course_service
 app = FastAPI()
 db = Database()
 
-def get_service(x_user_id: int = Header(...)):
+def get_service():
     conn = db._pool.getconn()
     try:
-        yield build_course_service(conn, x_user_id)
+        yield build_course_service(conn, user_id=1)  # Передаем user_id=1 для тестирования
     finally:
         db._pool.putconn(conn)
 
