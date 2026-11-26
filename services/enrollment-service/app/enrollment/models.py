@@ -1,11 +1,11 @@
 class Enrollment:
     def __init__(self, 
-                 id: int,
-                 listener_id: int,
-                 course_id: int,
-                 enrollment_date: str,
-                 finish_date: str,
-                 status: str):
+                 id: int | None = None,
+                 listener_id: int | None = None,
+                 course_id: int | None = None,
+                 enrollment_date: str | None = None,
+                 finish_date: str | None = None,
+                 status: str | None = None):
         self.id = id
         self.listener_id = listener_id
         self.course_id = course_id

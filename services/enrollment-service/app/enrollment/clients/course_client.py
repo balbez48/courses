@@ -6,6 +6,10 @@ class CourseServiceError(Exception):
     """course-service недоступен или вернул неверный ответ."""
 
 
+class CourseNotFoundError(CourseServiceError):
+    """Запрошенный курс не найден в course-service."""
+
+
 class CourseClient(ABC):
     @abstractmethod
     def _get(self, path: str, params: dict | None = None):
@@ -31,6 +35,10 @@ class CourseAdapter(CourseClient):
             # данные передаются в строковом виде, поэтому нужно передавать в качестве x-user-id строку, а не число.
             resp.raise_for_status()
             return resp.json()
+        except requests.HTTPError as e:
+            if e.response is not None and e.response.status_code == 404:
+                raise CourseNotFoundError(f"course-service: {e}") from e
+            raise CourseServiceError(f"course-service: {e}") from e
         except (requests.RequestException, ValueError) as e:
             raise CourseServiceError(f"course-service: {e}") from e
 

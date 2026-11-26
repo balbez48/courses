@@ -1,10 +1,15 @@
 from .models import BuilderEnrollment
 
 class EnrollmentService:
-    def __init__(self, repository, course_client, user_client):
+    def __init__(self, repository, log_repository, course_client, user_client):
         self.repository = repository
+        self.log_repository = log_repository
         self.course_client = course_client
         self.user_client = user_client
+
+    def check_journal(self):
+        """Получить все записи в журнале"""
+        return self.log_repository.get_all_records()
 
     def enroll_listener(self, listener_id, course_id):
         """Запись слушателя на курс"""
@@ -21,11 +26,13 @@ class EnrollmentService:
             raise ValueError(f"Course with id={course_id} reached maximum capacity ({max_capacity})")
 
         builder = BuilderEnrollment()
-        builder.set_enrollment_id(listener_id)
-        builder.set_listener_id(listener_id)
-        builder.set_course_id(course_id)
-        builder.set_form_data(enrollment_date="2024-01-01", finish_date=None, status="ENROLLED")
-        enrollment = builder.build()
+        enrollment = (builder
+                      .set_enrollment_id(listener_id)
+                      .set_listener_id(listener_id)
+                      .set_course_id(course_id)
+                      .set_form_data(enrollment_date="2024-01-01", finish_date=None, status="ENROLLED")
+                      .build()
+                      )
 
         return self.repository.add_record(enrollment)
 

@@ -1,5 +1,13 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING
+
 from .models import Enrollment
+
+if TYPE_CHECKING:
+    from .postgres import AuditRepository
+
 
 class EnrollmentRepository(ABC):
     @abstractmethod
@@ -24,30 +32,7 @@ class EnrollmentRepository(ABC):
         Метод для изменения записи в Enrollment
 
         Изменяет поля: "status"
-        """
-
-
-class AuditRepository:
-    def __init__(self, conn):
-        self._conn = conn
-
-    def log_action(self,
-                   user_id: int, 
-                   action_type: str,
-                   entity_name: str, 
-                   entity_id: int):
-        cur = self._conn.cursor()
-        try:
-            cur.execute(
-                """
-                INSERT INTO audit_logs (user_id, action_type,entity_name, entity_id)
-                VALUES (%s, %s, %s, %s)
-                """,
-                (user_id, action_type,entity_name, entity_id)
-            )
-            self._conn.commit()
-        finally:
-            cur.close()   
+        """ 
 
 
 class LoggingEnrollmentRepository(EnrollmentRepository):
@@ -73,7 +58,7 @@ class LoggingEnrollmentRepository(EnrollmentRepository):
             user_id=enrollment.id,
             action_type='CREATE',
             entity_name='ENROLLMENT',
-            entity_id=created_enrollment.enrollment_id
+            entity_id=created_enrollment.listener_id
         )
 
         return created_enrollment
