@@ -5,7 +5,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from pydantic import BaseModel
 
 from app.Observer import AuditLogObserver, EmailNotificationObserver, NewUserBroadcastObserver
-from app.Database import Database
+from db.Database import Database
 from app.decorator import ObservedUserRepository
 from app.models import BuilderUser, User
 from app.repository import DuplicateEmailError, UserRepository
