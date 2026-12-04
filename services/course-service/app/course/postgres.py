@@ -1,5 +1,6 @@
 from .models import Course
 from .repository import CourseRepository
+from .course_facade import CourseCreateData
 
 from psycopg2 import Error
 
@@ -93,29 +94,30 @@ class Record(CourseRepository):
         finally:
             cur.close()
 
-    def edit_record(self, id: int, data: dict) -> Course:
-        fields = {k: v for k, v in data.items() if k in {"name_course", "description", "hours", "max_capacity"}}
+    def edit_record(self, id: int, data: CourseCreateData) -> Course: #нужно на этапе сервиса делать проверку через класс с моделью данных и передавать их. импорты почистить.
+        values = data.model_dump(exclude_unset=True)
+        allowed = {"name_course", "description", "hours", "max_capacity", "creator"}
+        fields = {k: v for k, v in values.items() if k in allowed}
+
         if not fields:
             raise ValueError("Нет полей для изменения")
 
         cur = self._conn.cursor()
         try:
             sets = ", ".join(f"{k} = %s" for k in fields)
-            cur.execute(f"UPDATE courses SET {sets} WHERE id = %s \
-                        RETURNING id, name_course, description, hours, creator, max_capacity",
-                        (*fields.values(), id))
-            
+            cur.execute(
+                f"UPDATE courses SET {sets} WHERE id = %s "
+                "RETURNING id, name_course, description, hours, creator, max_capacity",
+                (*fields.values(), id),
+            )
             row = cur.fetchone()
             if row is None:
-                self._conn.rollback()
                 raise LookupError(f"(course) id={id} не найден")
-            
+
             self._conn.commit()
             return Course(*row)
-        
-        except Error as e:
+        except Exception:
             self._conn.rollback()
             raise
-
         finally:
             cur.close()
