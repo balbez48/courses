@@ -1,6 +1,6 @@
 from .models import Course
 from .repository import CourseRepository
-from .course_facade import CourseCreateData
+from .facade import CourseCreateData
 
 from psycopg2 import Error
 
