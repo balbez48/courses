@@ -44,19 +44,36 @@ class LoggingUserRepository(UserRepository):
         return self._wrapped.get_user_by_email(email)
 
     def create_user(self, user: User) -> User:
-        return self._wrapped.create_user(user)
-
-    def update_user(self, user: User) -> User:
-        return self._wrapped.update_user(user)
-
-    def delete_user(self, user_id: int) -> None:
-        deleted_user =  self._wrapped.delete_user(user_id)
+        created_user = self._wrapped.create_user(user)
 
         self._log.log_action(
-            user_id=deleted_user.id,
+                    user_id=created_user.user_id,
+                    action_type='CREATE',
+                    entity_name='USER',
+                    entity_id=created_user.user_id
+        )
+
+        return created_user
+
+    def update_user(self, user: User) -> User:
+        updated_user = self._wrapped.update_user(user)
+
+        self._log.log_action(
+                    user_id=updated_user.user_id,
+                    action_type='UPDATE',
+                    entity_name='USER',
+                    entity_id=updated_user.user_id
+        )
+        return updated_user
+
+    def delete_user(self, user_id: int) -> None:
+        deleted_user = self._wrapped.delete_user(user_id)
+
+        self._log.log_action(
+            user_id=deleted_user.user_id,
             action_type='DELETE',
             entity_name='USER',
-            entity_id=deleted_user.id
+            entity_id=deleted_user.user_id
         )
 
         return deleted_user

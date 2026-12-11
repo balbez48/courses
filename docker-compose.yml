@@ -11,7 +11,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-    - ./services/course-service/db/init.sql:/docker-entrypoint-initdb.d/01_courses_init.sql
+    - ./services/course-service/db/courses_init.sql:/docker-entrypoint-initdb.d/01_courses_init.sql
     - ./services/course-service/db/audit/init.sql:/docker-entrypoint-initdb.d/02_audit_init.sql
     - ./services/enrollment-service/db/init.sql:/docker-entrypoint-initdb.d/03_enrollment_init.sql
     - ./services/user-service/db/init.sql:/docker-entrypoint-initdb.d/04_user_init.sql

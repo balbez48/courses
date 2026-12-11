@@ -1,8 +1,8 @@
-from .app.repository import LoggingUserRepository
-from .app.service import UserService
+from app.repository import LoggingUserRepository
+from app.service import UserService
 
-from .app.postgres import Record as UserRecord
-from .app.postgres import AuditRepository
+from app.postgres import Record as UserRecord
+from app.postgres import AuditRepository
 
 # from .app.clients.course_client import CourseAdapter
 # from .app.clients.user_client import UserAdapter
