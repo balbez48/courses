@@ -1,93 +1,62 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from typing import List, Optional
+from typing import TYPE_CHECKING
 
-from psycopg2 import errors
+from .models import User, BuilderUser
 
-from app.models import User
-from db.Database import Database
-
-
-class DuplicateEmailError(Exception):
-    """Пользователь с таким email уже есть."""
+if TYPE_CHECKING:
+    from .postgres import AuditRepository
 
 
-class UserStorage(ABC):
-    """Общий интерфейс хранилища. Его реализуют и репозиторий, и декоратор."""
+class UserRepository(ABC):
+    @abstractmethod
+    def get_user_by_id(self, user_id: int) -> User | None:
+        """Метод для получения пользователя по ID"""
 
     @abstractmethod
-    def insert(self, user: User, admin_id: Optional[int] = None) -> User: ...
+    def get_user_by_email(self, email: str) -> User | None:
+        """Метод для получения пользователя по email"""
 
     @abstractmethod
-    def update(self, user: User, admin_id: Optional[int] = None) -> Optional[User]: ...
+    def create_user(self, user: User) -> User:
+        """Метод для создания пользователя"""
 
     @abstractmethod
-    def delete(self, user_id: int, admin_id: Optional[int] = None) -> bool: ...
+    def update_user(self, user: User) -> User:
+        """Метод для обновления пользователя"""
 
     @abstractmethod
-    def get_all(self) -> List[User]: ...
-
-    @abstractmethod
-    def get_by_id(self, user_id: int) -> Optional[User]: ...
-
-    @abstractmethod
-    def get_by_email(self, email: str) -> Optional[User]: ...
+    def delete_user(self, user_id: int) -> None:
+        """Метод для удаления пользователя"""
+ 
 
 
-def _to_user(row) -> User:
-    # Строка из БД уже проверена при записи, поэтому собираем User напрямую, без Builder
-    return User(row[0], row[1], row[2], row[3])
+class LoggingUserRepository(UserRepository):
+    def __init__(self, wrapped: UserRepository, log_report: AuditRepository):
+        self._wrapped = wrapped
+        self._log = log_report
 
+    def get_user_by_id(self, user_id: int) -> User | None:
+        return self._wrapped.get_user_by_id(user_id)
 
-class UserRepository(UserStorage):
-    """Работа с таблицей listeners: INSERT, UPDATE, DELETE и чтение.
-    admin_id здесь не нужен (его использует декоратор для журнала)."""
+    def get_user_by_email(self, email: str) -> User | None:
+        return self._wrapped.get_user_by_email(email)
 
-    def insert(self, user, admin_id=None):
-        try:
-            with Database().cursor() as cur:
-                cur.execute(
-                    "INSERT INTO listeners (name, email, role) VALUES (%s, %s, %s) "
-                    "RETURNING id, name, email, role;",
-                    (user.name, user.email, user.role),
-                )
-                return _to_user(cur.fetchone())
-        except errors.UniqueViolation:
-            raise DuplicateEmailError(user.email)
+    def create_user(self, user: User) -> User:
+        return self._wrapped.create_user(user)
 
-    def update(self, user, admin_id=None):
-        try:
-            with Database().cursor() as cur:
-                cur.execute(
-                    "UPDATE listeners SET name = %s, email = %s, role = %s WHERE id = %s "
-                    "RETURNING id, name, email, role;",
-                    (user.name, user.email, user.role, user.user_id),
-                )
-                row = cur.fetchone()
-                return _to_user(row) if row else None
-        except errors.UniqueViolation:
-            raise DuplicateEmailError(user.email)
+    def update_user(self, user: User) -> User:
+        return self._wrapped.update_user(user)
 
-    def delete(self, user_id, admin_id=None):
-        with Database().cursor() as cur:
-            cur.execute("DELETE FROM listeners WHERE id = %s;", (user_id,))
-            return cur.rowcount > 0
+    def delete_user(self, user_id: int) -> None:
+        deleted_user =  self._wrapped.delete_user(user_id)
 
-    def get_all(self):
-        with Database().cursor() as cur:
-            cur.execute("SELECT id, name, email, role FROM listeners ORDER BY id;")
-            return [_to_user(r) for r in cur.fetchall()]
+        self._log.log_action(
+            user_id=deleted_user.id,
+            action_type='DELETE',
+            entity_name='USER',
+            entity_id=deleted_user.id
+        )
 
-    def get_by_id(self, user_id):
-        with Database().cursor() as cur:
-            cur.execute("SELECT id, name, email, role FROM listeners WHERE id = %s;", (user_id,))
-            row = cur.fetchone()
-            return _to_user(row) if row else None
-
-    def get_by_email(self, email):
-        with Database().cursor() as cur:
-            cur.execute(
-                "SELECT id, name, email, role FROM listeners WHERE email = %s;",
-                (email.strip().lower(),),
-            )
-            row = cur.fetchone()
-            return _to_user(row) if row else None
+        return deleted_user
