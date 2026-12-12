@@ -11,9 +11,11 @@ services:
     ports:
       - "5432:5432"
     volumes:
-    - ./services/course-service/db/init.sql:/docker-entrypoint-initdb.d/01_courses_init.sql
+    - ./services/course-service/db/courses_init.sql:/docker-entrypoint-initdb.d/01_courses_init.sql
     - ./services/course-service/db/audit/init.sql:/docker-entrypoint-initdb.d/02_audit_init.sql
     - ./services/enrollment-service/db/init.sql:/docker-entrypoint-initdb.d/03_enrollment_init.sql
+    - ./services/user-service/db/init.sql:/docker-entrypoint-initdb.d/04_user_init.sql
+    - ./services/user-service/db/audit/audit.sql:/docker-entrypoint-initdb.d/05_audit_init.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres_user -d course_db"]
       interval: 5s
@@ -53,3 +55,20 @@ services:
       DB_NAME: course_db
     ports:
       - "8002:8000"
+
+  user_service:
+    build:
+      context: ./services/user-service
+      dockerfile: Dockerfile
+    container_name: user_service_container
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres_db
+      DB_PORT: 5432
+      DB_USER: postgres_user
+      DB_PASSWORD: postgres_password
+      DB_NAME: course_db
+    ports:
+      - "8003:8000"
