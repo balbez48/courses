@@ -26,7 +26,7 @@ def create_user(user_data: UserCreateData, service: UserService = Depends(get_se
 def get_user_by_id(user_id: int, service: UserService = Depends(get_service)):
     return service.get_user_by_id(user_id)
 
-@app.get("/user/{email}")
+@app.get("/user")
 def get_user_by_email(email: str, service: UserService = Depends(get_service)):
     return service.get_user_by_email(email)
 
