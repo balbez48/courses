@@ -1,8 +1,8 @@
 from fastapi import FastAPI, Depends, Header, HTTPException
 from db.Database import Database
-from app.service import UserService
-from app.schemas import UserCreateData
-from container import build_user_service
+from app.user.service import UserService
+from app.user.schemas import UserCreateData
+from app.container import build_user_service
 
 app = FastAPI()
 db = Database()
@@ -17,6 +17,10 @@ def get_service():
 @app.get('/user/journal')
 def check_journal(service: UserService = Depends(get_service)):
     return service.check_journal()
+
+@app.get("/user/user-list")
+def get_user_list(service: UserService = Depends(get_service)):
+    return service.get_user_list()
 
 @app.post("/user/create")
 def create_user(user_data: UserCreateData, service: UserService = Depends(get_service)):

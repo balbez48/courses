@@ -42,4 +42,8 @@ class UserService:
             raise ValueError(f"Пользователь с id={user_id} не найден")
         self.user_repository.delete_user(user_id)
 
+    def get_user_list(self) -> list[User]:
+        return self.user_repository.get_user_list()
+
+
     

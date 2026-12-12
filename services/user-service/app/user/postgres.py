@@ -130,3 +130,15 @@ class Record(UserRepository):
             return deleted_user
         finally:
             cur.close()
+
+    def get_user_list(self) -> list[User]:
+        cur = self._conn.cursor()
+        try:
+            cur.execute("SELECT user_id, name, email, role FROM users")
+            rows = cur.fetchall()
+            return [
+                User(user_id=row[0], name=row[1], email=row[2], role=row[3])
+                for row in rows
+            ]
+        finally:
+            cur.close()

@@ -29,7 +29,10 @@ class UserRepository(ABC):
     @abstractmethod
     def delete_user(self, user_id: int) -> None:
         """Метод для удаления пользователя"""
- 
+
+    @abstractmethod
+    def get_user_list(self) -> list[User]:
+        """Метод получения списка пользователей"""
 
 
 class LoggingUserRepository(UserRepository):
@@ -77,3 +80,6 @@ class LoggingUserRepository(UserRepository):
         )
 
         return deleted_user
+
+    def get_user_list(self) -> list[User]:
+        return self._wrapped.get_user_list()
