@@ -9,10 +9,12 @@ class User:
                  user_id: int | None = None,
                  name: str | None = None,
                  email: str | None = None,
+                 password_hash: str | None = None,
                  role: str | None = None):
         self.user_id = user_id
         self.name = name
         self.email = email
+        self.password_hash = password_hash
         self.role = role
 
     def __repr__(self):
@@ -27,10 +29,14 @@ class BuilderUser:
         self._user.user_id = user_id
         return self
 
-    def set_form_data(self, name: str, email: str, role: str = "STUDENT"):
+    def set_form_data(self, name: str, email: str):
         self._user.name = name
         self._user.email = email
-        self._user.role = role
+        self._user.role = "STUDENT"
+        return self
+
+    def set_user_password(self, password):
+        self._user.password_hash = password
         return self
 
     def reset(self):

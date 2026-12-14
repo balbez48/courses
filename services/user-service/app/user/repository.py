@@ -23,8 +23,26 @@ class UserRepository(ABC):
         """Метод для создания пользователя"""
 
     @abstractmethod
-    def update_user(self, user: User) -> User:
-        """Метод для обновления пользователя"""
+    def update_user(self, user: User) -> dict:
+        """
+        Изменение в объекте User полей name и/или email
+
+        В качестве ответа словарь с полями:
+        updated: true/false,
+        name,
+        email,
+        """
+
+    @abstractmethod
+    def change_role(self, user_id: int, role: str) -> dict:
+        """
+        Изменение поля role в объекте User
+
+        В качестве ответа словарь с полями: 
+        name,
+        email,
+        role
+        """
 
     @abstractmethod
     def delete_user(self, user_id: int) -> None:
@@ -58,7 +76,7 @@ class LoggingUserRepository(UserRepository):
 
         return created_user
 
-    def update_user(self, user: User) -> User:
+    def update_user(self, user: User) -> dict:
         updated_user = self._wrapped.update_user(user)
 
         self._log.log_action(
@@ -68,6 +86,17 @@ class LoggingUserRepository(UserRepository):
                     entity_id=updated_user.user_id
         )
         return updated_user
+
+    def change_role(self, user_id: int, role: str) -> dict:
+        updated_role = self._wrapped.change_role(user_id, role)
+        
+        self._log.log_action(
+                    user_id=updated_role.user_id,
+                    action_type='UPDATE_ROLE',
+                    entity_name='USER',
+                    entity_id=updated_role.user_id
+        )
+        return updated_role
 
     def delete_user(self, user_id: int) -> None:
         deleted_user = self._wrapped.delete_user(user_id)

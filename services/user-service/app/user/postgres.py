@@ -1,6 +1,6 @@
 from .repository import UserRepository
 from .models import User, BuilderUser
-from psycopg2 import Error
+from psycopg2 import Error, errors
 
 class AuditRepository:
     def __init__(self, conn):
@@ -63,13 +63,13 @@ class Record(UserRepository):
         try:
             cur.execute(
                 """
-                SELECT user_id, name, email, role FROM users WHERE email = %s
+                SELECT user_id, name, email, password_hash, role FROM users WHERE email = %s
                 """,
                 (email,)
             )
             row = cur.fetchone()
             if row:
-                return User(user_id=row[0], name=row[1], email=row[2], role=row[3])
+                return User(user_id=row[0], name=row[1], email=row[2], password_hash=row[3], role=row[4])
             return None
         finally:
             cur.close()
@@ -79,27 +79,67 @@ class Record(UserRepository):
         try:
             cur.execute(
                 """
-                INSERT INTO users (name, email, role) VALUES (%s, %s, %s) RETURNING user_id
+                INSERT INTO users (name, email, password_hash, role) VALUES (%s, %s, %s, %s) RETURNING user_id
                 """,
-                (user.name, user.email, user.role)
+                (user.name, user.email, user.password_hash, user.role)
             )
             user_id = cur.fetchone()[0]
             self._conn.commit()
-            return User(user_id=user_id, name=user.name, email=user.email, role=user.role)
+            return User(user_id=user_id, name=user.name, email=user.email, password_hash=user.password_hash, role=user.role)
         finally:
             cur.close()
 
-    def update_user(self, user: User) -> User:
+    def update_user(self, user: User) -> dict | None:
         cur = self._conn.cursor()
         try:
             cur.execute(
                 """
-                UPDATE users SET name = %s, email = %s, role = %s WHERE user_id = %s
+                UPDATE users SET name = %s, email = %s
+                WHERE user_id = %s
+                RETURNING user_id, name, email
                 """,
-                (user.name, user.email, user.role, user.user_id)
+                (user.name, user.email, user.user_id),
             )
+            row = cur.fetchone()
             self._conn.commit()
-            return user
+            if row is None:
+                return None
+            return {
+                "user_id": row[0],
+                "updated": True,
+                "name": row[1],
+                "email": row[2],
+            }
+        except errors.UniqueViolation:
+            self._conn.rollback()
+            raise ValueError("Пользователь с таким email уже существует")
+        except Exception:
+            self._conn.rollback()
+            raise
+        finally:
+            cur.close()
+
+    def change_role(self, user_id: int, role: str) -> dict | None:
+        cur = self._conn.cursor()
+        try:
+            cur.execute(
+                """
+                UPDATE users SET role = %s
+                WHERE user_id = %s
+                RETURNING user_id, name, email, role
+                """,
+                (role, user_id),
+            )
+            row = cur.fetchone()
+            self._conn.commit()
+            if row is None:
+                return None
+            return {
+                "user_id": row[0],
+                "name": row[1],
+                "email": row[2],
+                "role": row[3],
+            }
         finally:
             cur.close()
 

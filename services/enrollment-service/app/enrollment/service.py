@@ -19,6 +19,11 @@ class EnrollmentService:
         if availability_course is None:
             raise ValueError(f"Course with id={course_id} does not exist")
 
+        # Существование пользователя
+        availability_user = self.user_client.get_user_by_id(listener_id)
+        if availability_user is None:
+            raise ValueError(f"User with id={course_id} does not exist")
+
         # Есть ли место на курсе 
         max_capacity = self.course_client.get_max_capacity(course_id)
         active_listeners_count = self.repository.get_listeners_by_course(course_id)
@@ -40,6 +45,7 @@ class EnrollmentService:
     def get_listeners_by_course(self, course_id):
         """Получить список слушателей на указанном курсе"""
         # Сначала проверяем может ли пользователь сделать такой запрос (роль, авторизация)
+        
         # У EnrollmentService получаем список слушателей на курсе, состящий из ID
         # Делаем запрос к UserService, чтобы получить данные о пользователях по ID
         # Возвращаем список пользователей

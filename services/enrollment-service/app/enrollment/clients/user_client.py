@@ -8,7 +8,7 @@ class UserServiceError(Exception):
 
 class UserClient(ABC):
     @abstractmethod
-    def get_user_id(self, user_id: int) -> int:
+    def get_user_by_id(self, user_id: int):
         """"""
 
 
@@ -26,8 +26,12 @@ class UserAdapter(UserClient):
             raise UserServiceError(f"user-service: {e}") from e
 
 
-    def get_user_id(self, user_id: int) -> int:
-        pass
+    def get_user_by_id(self, user_id: int):
+        data = self._get(f'/user/{user_id}')
+        try:
+            return data
+        except (KeyError, TypeError, ValueError) as e:
+            raise UserServiceError(f'Неверный формат ответа: {data!r}') from e
 
 
     

@@ -3,3 +3,5 @@ fastapi
 requests
 uvicorn
 email-validator
+pyjwt
+bcrypt

@@ -20,9 +20,6 @@ def get_service():
 def active_count(course_id: int, service: EnrollmentService = Depends(get_service)):
     return {"count": service.get_listeners_by_course(course_id).len()}
 
-
-
-
 @app.post('/enrollment/enroll/{listener_id}-{course_id}')
 def enroll_listener(listener_id: int, course_id: int, service: EnrollmentService = Depends(get_service)):
     try:
