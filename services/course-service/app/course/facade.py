@@ -1,31 +1,12 @@
-from typing import List, Optional
-from pydantic import BaseModel
+from .schemas import CourseCreateData, LessonData
 from .models import BuilderCourse
 from app.course_lesson.models import BuilderCourseLesson
 from .enrollment_client import EnrollmentAdapter
 
 
-class LessonData(BaseModel):
-    order_num: int
-    title: str
-    resource: str
-    homework: Optional[str] = None
-
-class CourseCreateData(BaseModel):
-    name: str
-    description: Optional[str] = None
-    hours: int
-    creator: str
-    max_capacity: int
-    lessons: List[LessonData] = []
-
 
 class CourseManagementFacade:
-    """
-    Фасад для управления курсами и их программой.
-    Скрывает сложную логику поэтапного создания курса, уроков
-    и проверки бизнес-правил перед удалением/изменением.
-    """
+
     def __init__(self, course_repo, lesson_repo, enrollment_client):
         self.course_repo = course_repo
         self.lesson_repo = lesson_repo
@@ -49,14 +30,14 @@ class CourseManagementFacade:
 
         saved_course = self.course_repo.add_record(course)
 
-        for lesson_data in data.lessons:
+        for num, lesson_data in enumerate(data.lessons, start=1):
             lesson = (builder_lesson
-                      .set_course_id(saved_course.id)
-                      .set_form_data(title=lesson_data.title,
-                                     resource=lesson_data.resource,
-                                     homework=lesson_data.homework)
-                      .set_order_num(order_num=lesson_data.order_num)
-                      .build())
+                    .set_course_id(saved_course.id)
+                    .set_form_data(title=lesson_data.title,
+                                    resource=lesson_data.resource,
+                                    homework=lesson_data.homework)
+                    .set_order_num(order_num=num)
+                    .build())
             self.lesson_repo.add_record(lesson)
 
         return {

@@ -1,5 +1,11 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING
 from .models import Course
+
+if TYPE_CHECKING:
+    from .postgres import AuditRepository
 
 class CourseRepository(ABC):
     @abstractmethod
@@ -32,49 +38,6 @@ class CourseRepository(ABC):
         Изменяет поля: "name_course", "description", "hours", "max_capacity"
         Можно передать любое подмножество этих полей.
         """
-
-
-class AuditRepository:
-    def __init__(self, conn):
-        self._conn = conn
-
-    def log_action(self,
-                   user_id: int, 
-                   action_type: str,
-                   entity_name: str, 
-                   entity_id: int):
-        cur = self._conn.cursor()
-        try:
-            cur.execute(
-                """
-                INSERT INTO audit_logs (user_id, action_type, entity_name, entity_id)
-                VALUES (%s, %s, %s, %s)
-                """,
-                (user_id, action_type,entity_name, entity_id)
-            )
-            self._conn.commit()
-        finally:
-            cur.close()
-
-    def get_logs(self, limit: int = 20) -> list[dict]:
-        """Последние записи журнала (новые сверху)."""
-        cur = self._conn.cursor()
-        try:
-            cur.execute(
-                """
-                SELECT id, user_id, action_type, entity_name, entity_id, created_at
-                FROM audit_logs
-                ORDER BY created_at DESC, id DESC
-                LIMIT %s
-                """,
-                (limit,)
-            )
-            columns = [d[0] for d in cur.description]
-            rows = cur.fetchall()
-            self._conn.commit()   # закрываем транзакцию
-            return [dict(zip(columns, row)) for row in rows]
-        finally:
-            cur.close()
 
 
 class LoggingCourseRepository(CourseRepository):

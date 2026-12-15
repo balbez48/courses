@@ -16,7 +16,11 @@ class UserRepository(ABC):
 
     @abstractmethod
     def get_user_by_email(self, email: str) -> User | None:
-        """Метод для получения пользователя по email"""
+        """Метод для получения пользователя по email, где хеш = null"""
+
+    @abstractmethod
+    def get_credentials_by_email(self, email: str) -> User | None:
+        """Метод для получения полного пользователя по email"""
 
     @abstractmethod
     def create_user(self, user: User) -> User:
@@ -64,6 +68,9 @@ class LoggingUserRepository(UserRepository):
     def get_user_by_email(self, email: str) -> User | None:
         return self._wrapped.get_user_by_email(email)
 
+    def get_credentials_by_email(self, email: str) -> User | None:
+        return self._wrapped.get_credentials_by_email(email)
+
     def create_user(self, user: User) -> User:
         created_user = self._wrapped.create_user(user)
 
@@ -80,10 +87,10 @@ class LoggingUserRepository(UserRepository):
         updated_user = self._wrapped.update_user(user)
 
         self._log.log_action(
-                    user_id=updated_user.user_id,
+                    user_id=updated_user["user_id"],
                     action_type='UPDATE',
                     entity_name='USER',
-                    entity_id=updated_user.user_id
+                    entity_id=updated_user["user_id"],
         )
         return updated_user
 
@@ -91,10 +98,10 @@ class LoggingUserRepository(UserRepository):
         updated_role = self._wrapped.change_role(user_id, role)
         
         self._log.log_action(
-                    user_id=updated_role.user_id,
+                    user_id=updated_role["user_id"],
                     action_type='UPDATE_ROLE',
                     entity_name='USER',
-                    entity_id=updated_role.user_id
+                    entity_id=updated_role["user_id"],
         )
         return updated_role
 

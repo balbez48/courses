@@ -1,4 +1,11 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    user_id: int
+    name: str
+    email: str
+    role: str
 
 
 class UserCreateData(BaseModel):

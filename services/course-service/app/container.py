@@ -1,14 +1,17 @@
 from db.Database import Database
-from app.course.postgres import Record as CourseRecord
-from app.course.repository import LoggingCourseRepository, AuditRepository as CourseAuditRepository
-from app.course_lesson.postgres import Record as LessonRecord
-from app.course_lesson.repository import LoggingLessonRepository, AuditRepository as LessonAuditRepository
-from app.course.facade import CourseManagementFacade, CourseCreateData
+
+from app.course.postgres import AuditRepository as AuditCourse, Record as CourseRecord
+from app.course.repository import LoggingCourseRepository
+
+from app.course_lesson.postgres import AuditRepository as AuditLesson, Record as LessonRecord
+from app.course_lesson.repository import LoggingLessonRepository
+
+from app.course.facade import CourseManagementFacade
 from app.course.service import CourseService
 
 def build_course_service(conn, user_id: int) -> CourseService:
-    audit = CourseAuditRepository(conn)
-    c_repo = LoggingCourseRepository(CourseRecord(conn), audit)
-    l_repo = LoggingLessonRepository(LessonRecord(conn), LessonAuditRepository(conn))
-    facade = CourseManagementFacade(c_repo, l_repo, None)
-    return CourseService(facade, c_repo)
+    course_repo = LoggingCourseRepository(CourseRecord(conn), AuditCourse(conn))
+    lesson_repo = LoggingLessonRepository(LessonRecord(conn), AuditLesson(conn))
+
+    facade = CourseManagementFacade(course_repo, lesson_repo, enrollment_client=None)
+    return CourseService(facade, course_repo)

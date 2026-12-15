@@ -63,6 +63,22 @@ class Record(UserRepository):
         try:
             cur.execute(
                 """
+                SELECT user_id, name, email, role FROM users WHERE email = %s
+                """,
+                (email,)
+            )
+            row = cur.fetchone()
+            if row:
+                return User(user_id=row[0], name=row[1], email=row[2], role=row[3])
+            return None
+        finally:
+            cur.close()
+
+    def get_credentials_by_email(self, email: str) -> User | None:
+        cur = self._conn.cursor()
+        try:
+            cur.execute(
+                """
                 SELECT user_id, name, email, password_hash, role FROM users WHERE email = %s
                 """,
                 (email,)
@@ -73,6 +89,7 @@ class Record(UserRepository):
             return None
         finally:
             cur.close()
+
 
     def create_user(self, user: User) -> User:
         cur = self._conn.cursor()
@@ -85,7 +102,7 @@ class Record(UserRepository):
             )
             user_id = cur.fetchone()[0]
             self._conn.commit()
-            return User(user_id=user_id, name=user.name, email=user.email, password_hash=user.password_hash, role=user.role)
+            return User(user_id=user_id, name=user.name, email=user.email, role=user.role)
         finally:
             cur.close()
 

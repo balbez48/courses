@@ -23,7 +23,7 @@ class UserService:
         return self.user_repository.create_user(user)
 
     def authenticate(self, email: str, password: str) -> User | None:
-        user = self.user_repository.get_user_by_email(email)
+        user = self.user_repository.get_credentials_by_email(email)
         print("user:", user)
         print("hash:", getattr(user, "password_hash", "НЕТ ПОЛЯ"))
         if user is None or not verify_password(password, user.password_hash):
@@ -35,6 +35,9 @@ class UserService:
 
     def get_user_by_email(self, email: str) -> User | None:
         return self.user_repository.get_user_by_email(email)
+
+    def get_credentials_by_email(self, email: str) -> User | None:
+        return self.user_repository.get_credentials_by_email(email)
 
     def update_user(self, user_id: int, data: UserUpdateData) -> dict:
         user = self.user_repository.get_user_by_id(user_id)

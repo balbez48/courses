@@ -1,6 +1,13 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING
 from .models import CourseLesson
 
+if TYPE_CHECKING:
+    from .postgres import AuditRepository
+
+    
 class LessonRepository(ABC):
     @abstractmethod
     def add_record(self, lesson: CourseLesson) -> CourseLesson:
@@ -19,30 +26,7 @@ class LessonRepository(ABC):
 
         Изменяет поля: "order_num", "title", "resource", "homework"
         Можно передать любое подмножество этих полей.
-        """
-
-
-class AuditRepository:
-    def __init__(self, conn):
-        self._conn = conn
-
-    def log_action(self,
-                   user_id: int, 
-                   action_type: str,
-                   entity_name: str, 
-                   entity_id: int):
-        cur = self._conn.cursor()
-        try:
-            cur.execute(
-                """
-                INSERT INTO audit_logs (user_id, action_type,entity_name, entity_id)
-                VALUES (%s, %s, %s, %s)
-                """,
-                (user_id, action_type,entity_name, entity_id)
-            )
-            self._conn.commit()
-        finally:
-            cur.close()   
+        """   
 
 
 class LoggingLessonRepository(LessonRepository):

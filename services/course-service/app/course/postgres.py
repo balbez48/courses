@@ -4,6 +4,41 @@ from .facade import CourseCreateData
 
 from psycopg2 import Error
 
+class AuditRepository:
+    def __init__(self, conn):
+        self._conn = conn
+
+    def log_action(self,
+                   user_id: int, 
+                   action_type: str,
+                   entity_name: str, 
+                   entity_id: int):
+        cur = self._conn.cursor()
+        try:
+            cur.execute(
+                """
+                INSERT INTO audit_logs (user_id, action_type, entity_name, entity_id)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (user_id, action_type,entity_name, entity_id)
+            )
+            self._conn.commit()
+        finally:
+            cur.close()  
+
+    def get_all_records(self) -> list:
+        cur = self._conn.cursor()
+        try:
+            cur.execute(
+                """
+                SELECT * FROM audit_logs
+                """
+            )
+            rows = cur.fetchall()
+            return rows
+        finally:
+            cur.close()
+
 class Record(CourseRepository): 
     def __init__(self, connect):
         self._conn = connect
@@ -94,7 +129,7 @@ class Record(CourseRepository):
         finally:
             cur.close()
 
-    def edit_record(self, id: int, data: CourseCreateData) -> Course: #нужно на этапе сервиса делать проверку через класс с моделью данных и передавать их. импорты почистить.
+    def edit_record(self, id: int, data: CourseCreateData) -> Course: 
         values = data.model_dump(exclude_unset=True)
         allowed = {"name_course", "description", "hours", "max_capacity", "creator"}
         fields = {k: v for k, v in values.items() if k in allowed}

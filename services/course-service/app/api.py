@@ -1,47 +1,86 @@
-from fastapi import FastAPI, HTTPException, Depends, Header
+import os
+
+import jwt
+from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
 from db.Database import Database
-from .course.service import CourseService 
-from .course.facade import LessonData, CourseCreateData
+from app.course.service import CourseService
+from app.course.schemas import LessonData, CourseCreateData
 from app.course.enrollment_client import EnrollmentServiceError
 from app.container import build_course_service
 
-# delete происходит через фасад, фасад должен узнать у другого сервиса есть ли записи, поэтому пока не работает
-# put где-то на этапе запроса к бд косяк
 app = FastAPI()
 db = Database()
 
-def get_service():
+SECRET = os.environ["JWT_SECRET"]
+bearer = HTTPBearer(auto_error=False)
+
+
+@app.exception_handler(LookupError)
+def not_found_handler(request: Request, exc: LookupError):
+    return JSONResponse(status_code=404, content={"detail": str(exc) or "Не найдено"})
+
+
+@app.exception_handler(EnrollmentServiceError)
+def enrollment_down_handler(request: Request, exc: EnrollmentServiceError):
+    return JSONResponse(status_code=503, content={"detail": "Сервис записей недоступен"})
+
+
+def get_current_user(creds: HTTPAuthorizationCredentials | None = Depends(bearer)):
+    if creds is None:
+        raise HTTPException(401, "Нет токена")
+    try:
+        return jwt.decode(creds.credentials, SECRET, algorithms=["HS256"])
+    except jwt.PyJWTError:
+        raise HTTPException(401, "Неверный токен")
+
+
+def require_role(*roles):
+    def checker(user: dict = Depends(get_current_user)):
+        if user["role"] not in roles:
+            raise HTTPException(403, "Доступ запрещён")
+        return user
+    return checker
+
+
+def get_service(user: dict = Depends(get_current_user)):
     conn = db._pool.getconn()
     try:
-        yield build_course_service(conn, user_id=1)  # Передаем user_id=1 для тестирования
+        yield build_course_service(conn, user_id=int(user["sub"]))
     finally:
         db._pool.putconn(conn)
 
-# Эндпоинты для фронта
-@app.post('/courses')
-def create_course(data: CourseCreateData, service: CourseService = Depends(get_service)):
-    return service.add_course(data)
 
-@app.get('/courses')
+# --- любой авторизованный ---
+@app.get("/courses")
 def info_course(service: CourseService = Depends(get_service)):
     return service.get_all_courses()
 
-@app.put('/courses/{id}')
-def edit_course(id: int, data: CourseCreateData, service: CourseService = Depends(get_service)):
-    return service.edit_course(id, data)
 
-@app.delete('/courses/{id}')
-def remove_course(id: int, service: CourseService = Depends(get_service)):
-    try:
-        return service.remove_course(id)
-    except EnrollmentServiceError:
-        raise HTTPException(status_code=503, detail="Сервис записей недоступен")
-
-
-# Эндпоинты для Enrollment/фронт
-@app.get('/courses/{course_id}')
+@app.get("/courses/{course_id}")
 def course_details(course_id: int, service: CourseService = Depends(get_service)):
-    try:
-        return service.get_course_details(course_id)
-    except LookupError:
-        raise HTTPException(status_code=404, detail="Курс не найден")
+    return service.get_course_details(course_id)
+
+
+# --- TEACHER, ADMIN ---
+@app.post("/courses")
+def create_course(data: CourseCreateData,
+                  user=Depends(require_role("TEACHER", "ADMIN")),
+                  service: CourseService = Depends(get_service)):
+    return service.add_course(data)
+
+
+@app.put("/courses/{course_id}")
+def edit_course(course_id: int, data: CourseCreateData,
+                user=Depends(require_role("TEACHER", "ADMIN")),
+                service: CourseService = Depends(get_service)):
+    return service.edit_course(course_id, data)
+
+
+@app.delete("/courses/{course_id}")
+def remove_course(course_id: int,
+                  user=Depends(require_role("TEACHER", "ADMIN")),
+                  service: CourseService = Depends(get_service)):
+    return service.remove_course(course_id)

@@ -2,6 +2,28 @@ from .models import CourseLesson
 from .repository import LessonRepository
 from psycopg2 import Error
 
+class AuditRepository:
+    def __init__(self, conn):
+        self._conn = conn
+
+    def log_action(self,
+                   user_id: int, 
+                   action_type: str,
+                   entity_name: str, 
+                   entity_id: int):
+        cur = self._conn.cursor()
+        try:
+            cur.execute(
+                """
+                INSERT INTO audit_logs (user_id, action_type,entity_name, entity_id)
+                VALUES (%s, %s, %s, %s)
+                """,
+                (user_id, action_type,entity_name, entity_id)
+            )
+            self._conn.commit()
+        finally:
+            cur.close()
+
 class Record(LessonRepository): 
     def __init__(self, connect):
         self._conn = connect
