@@ -56,31 +56,52 @@ def get_service(user: dict = Depends(get_current_user)):
 # --- любой авторизованный ---
 @app.get("/courses")
 def info_course(service: CourseService = Depends(get_service)):
-    return service.get_all_courses()
+    return service.get_courses_all()
 
 
-@app.get("/courses/{course_id}")
+@app.get("/course/{course_id}")
 def course_details(course_id: int, service: CourseService = Depends(get_service)):
     return service.get_course_details(course_id)
 
 
+@app.get("/course/popularity")
+def courses_popularity(service: CourseService = Depends(get_service)):
+    return service.get_courses_popularity()
+
+
 # --- TEACHER, ADMIN ---
-@app.post("/courses")
+@app.post("/course/create")
 def create_course(data: CourseCreateData,
                   user=Depends(require_role("TEACHER", "ADMIN")),
                   service: CourseService = Depends(get_service)):
     return service.add_course(data)
 
 
-@app.put("/courses/{course_id}")
+@app.patch("/course/update/{course_id}")
 def edit_course(course_id: int, data: CourseCreateData,
                 user=Depends(require_role("TEACHER", "ADMIN")),
                 service: CourseService = Depends(get_service)):
-    return service.edit_course(course_id, data)
+    return service.change_course(course_id, data)
 
 
-@app.delete("/courses/{course_id}")
+@app.delete("/course/delete/{course_id}")
 def remove_course(course_id: int,
                   user=Depends(require_role("TEACHER", "ADMIN")),
                   service: CourseService = Depends(get_service)):
     return service.remove_course(course_id)
+
+
+
+@app.post("/course/add-lesson/{course_id}")
+def add_lesson(course_id: int, data: dict, user=Depends(require_role("TEACHER", "ADMIN")),
+                  service: CourseService = Depends(get_service)):
+    return service.add_lesson_in_course(course_id, data)
+
+
+
+# @app.post("/lessons/{lesson_id}/complete")
+# def complete_lesson(lesson_id: int,
+#                     user=Depends(require_role("STUDENT")),
+#                     service: EnrollmentService = Depends(get_service)):
+#     return service.complete_lesson(int(user["sub"]), lesson_id)
+# Отправить запрос в enrollment-service

@@ -1,8 +1,7 @@
-from .schemas import CourseCreateData, LessonData
+from .schemas import LessonData, CourseCreateData, UpdateCourseData, LessonProgress
 from .models import BuilderCourse
-from app.course_lesson.models import BuilderCourseLesson
-from .enrollment_client import EnrollmentAdapter
 
+from app.course_lesson.models import BuilderCourseLesson
 
 
 class CourseManagementFacade:
@@ -12,18 +11,17 @@ class CourseManagementFacade:
         self.lesson_repo = lesson_repo
         self.enrollment_client = enrollment_client
 
-    def create_full_course(self, data: CourseCreateData):
+    def create_course(self, data: CourseCreateData):
         builder_course = BuilderCourse()
         builder_lesson = BuilderCourseLesson()
 
         course = (
-            builder_course
-            .set_form_data(
+            builder_course.set_form_data(
                 name_course=data.name,
                 description=data.description,
                 hours=data.hours,
                 max_capacity=data.max_capacity
-            )
+            ) 
             .set_creator(creator=data.creator)
             .build()
         )
@@ -31,13 +29,14 @@ class CourseManagementFacade:
         saved_course = self.course_repo.add_record(course)
 
         for num, lesson_data in enumerate(data.lessons, start=1):
-            lesson = (builder_lesson
-                    .set_course_id(saved_course.id)
-                    .set_form_data(title=lesson_data.title,
-                                    resource=lesson_data.resource,
-                                    homework=lesson_data.homework)
-                    .set_order_num(order_num=num)
-                    .build())
+            lesson = (
+                builder_lesson.set_course_id(saved_course.id)
+                .set_form_data(title=lesson_data.title,
+                                resource=lesson_data.resource,
+                                homework=lesson_data.homework)
+                .set_order_num(order_num=num)
+                .build()
+            )
             self.lesson_repo.add_record(lesson)
 
         return {
@@ -46,6 +45,25 @@ class CourseManagementFacade:
             "lessons_count": len(data.lessons)
         }
 
+    def courses_fulled(self) -> list[dict]:
+        """Свободные места по каждому курсу."""
+        courses = self.course_repo.get_courses()
+        counts = self.enrollment_client.get_active_counts()
+
+        data = []
+        for course in courses:
+            enrolled = counts.get(course.course_id, 0)
+            data.append({
+                "course_id": course.course_id,
+                "name": course.name,
+                "max_capacity": course.capacity,
+                "enrolled": enrolled,
+                "free_places": max(course.capacity - enrolled, 0),
+            })
+        return data
+
+
+
     def delete_course_safely(self, course_id: int) -> bool:
         """
         Безопасное удаление курса по правилам ТЗ:
@@ -53,8 +71,7 @@ class CourseManagementFacade:
         Если есть — блокирует удаление. Если нет — удаляет курс и его уроки.
         """
 
-        adapter = EnrollmentAdapter('http://enrollment_service:8000')
-        active_enrollments = adapter.get_active_count(course_id)
+        active_enrollments = self.enrollment_client.get_active_count(course_id)
         
         if active_enrollments > 0:
             raise ValueError("Нельзя удалить курс с активными слушателями (статусы ENROLLED или IN_PROGRESS)")

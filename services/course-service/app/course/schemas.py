@@ -21,3 +21,7 @@ class UpdateCourseData(BaseModel):
     description: Optional[str] = None
     hours: int = Field(gt=0)
     max_capacity: int = Field(gt=0, lt=51)
+
+
+class LessonProgress(BaseModel):
+    pass

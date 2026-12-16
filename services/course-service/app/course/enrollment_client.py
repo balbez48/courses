@@ -9,7 +9,11 @@ class EnrollmentServiceError(Exception):
 class EnrollmentClient(ABC):
     @abstractmethod
     def get_active_count(self, course_id: int) -> int:
-        """Получает количество слушателей на курсе"""
+        """Количество активных записей на одном курсе"""
+
+    @abstractmethod
+    def get_active_counts(self) -> dict[int, int]:
+        """Количество активных записей по каждому курсу: {course_id: enrolled}"""
 
 
 class EnrollmentAdapter(EnrollmentClient):
@@ -17,7 +21,7 @@ class EnrollmentAdapter(EnrollmentClient):
         self._url = base_url.rstrip('/')
         self._timeout = timeout
 
-    def _get(self, path: str, params: dict):
+    def _get(self, path: str, params: dict | None = None):
         try:
             resp = requests.get(f"{self._url}{path}", params=params, timeout=self._timeout)
             resp.raise_for_status()
@@ -29,6 +33,13 @@ class EnrollmentAdapter(EnrollmentClient):
         data = self._get('/enrollments/active-count', {'course_id': course_id})
         try:
             return int(data['count'])
+        except (KeyError, TypeError, ValueError) as e:
+            raise EnrollmentServiceError(f'Неверный формат ответа: {data!r}') from e
+
+    def get_active_counts(self) -> dict[int, int]:
+        data = self._get('/enrollments/stats')
+        try:
+            return {int(r['course_id']): int(r['enrolled']) for r in data}
         except (KeyError, TypeError, ValueError) as e:
             raise EnrollmentServiceError(f'Неверный формат ответа: {data!r}') from e
 

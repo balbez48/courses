@@ -17,12 +17,6 @@ class CourseRepository(ABC):
         """Метод для получения списка курсов"""
 
     @abstractmethod
-    def courses_filled(self) -> list[dict]:
-        """Метод для получения списка популярных курсов
-        (пока фильтрация происходить по max_capacity)
-        """
-
-    @abstractmethod
     def add_record(self, course: Course) -> Course:
         """Метод для создания записи в Course(создание курса)"""
     
@@ -49,10 +43,7 @@ class LoggingCourseRepository(CourseRepository):
         return self._wrapped.course_details(id)
 
     def get_courses(self) -> list[dict]:
-        return self._wrapped.get_courses() 
-
-    def courses_filled(self) -> list[dict]:
-        return self._wrapped.courses_filled()    
+        return self._wrapped.get_courses()   
 
     def add_record(self, course: Course) -> Course:
         created_course = self._wrapped.add_record(course)

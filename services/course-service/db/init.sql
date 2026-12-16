@@ -18,3 +18,10 @@ CREATE TABLE IF NOT EXISTS course_lesson (
 
 -- Создаем индекс
 CREATE INDEX IF NOT EXISTS idx_course_lesson_course ON course_lesson (course_id, order_num);
+
+CREATE TABLE IF NOT EXISTS lesson_progres (
+    id SERIAL PRIMARY KEY,
+    enrollment_id INTEGER NOT NULL,
+    lesson_id INTEGER NOT NULL,
+    completed_at timestamp,
+);

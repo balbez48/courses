@@ -1,34 +1,53 @@
+
 class CourseService:
-    def __init__(self, facade, repo):
-        self.course_facade = facade
-        self.course_repo = repo
+    def __init__(self, course_repo, lesson_repo, lesson_progress_repo, facade):
+        self.course_repo = course_repo
+        self.lesson_repo = lesson_repo
+        self.progress_repo = lesson_progress_repo
+        self.facade = facade
 
     def add_course(self, data) -> dict:
-        return self.course_facade.create_full_course(data)
+        """Создает курс с уроками"""
+        return self.facade.create_course(data)
 
-    def get_all_courses(self):
+    def add_lesson_in_course(self, course_id: int, data: dict) -> dict:
+        """Добавить урок в указанный курс"""
+        return self.lesson_repo.add_record(course_id, data)
+
+    def get_courses_all(self) -> list:
         """Просматривать список курсов"""
         return self.course_repo.get_courses()
 
-    def edit_course(self, course_id: int, data: dict):
+    def change_course(self, course_id: int, data: dict) -> dict:
         """Изменять информацию о курсах"""
         return self.course_repo.edit_record(course_id, data)
 
-    def remove_course(self, course_id: int):
-        """Удалять курсы"""
+    def remove_course(self, course_id: int) -> bool:
+        """Удалить курс"""
         return self.course_facade.delete_course_safely(course_id)
 
-    def get_popular_courses(self):
-        """Пока фильтр происходит по max_capacity.
-
-        Нужно будет изменить на количество людей
-        записавшихся в данный момент на курс
-        """
-        return self.course_repo.courses_filled()
+    def get_courses_popularity(self) -> list:
+        """Фильт курсов по заполненности"""
+        return self.facade.courses_fulled()
 
     def get_course_details(self, course_id: int) -> dict:
         """Получает информацию о курсе"""
         course = self.course_repo.course_details(course_id)
-        # lessons = self.lesson_repo.get_by_course(course_id)
-        # return {**vars(course), "lessons": [vars(l) for l in lessons]}
-        return {**vars(course)}
+        return course
+
+    def check_progress(self, course_id: int, user_id: int) -> dict:
+        """Прогресс слушателя по курсу: пройденные уроки и процент."""
+        if not self.enrollment_repo.is_enrolled(user_id, course_id):
+            raise LookupError("Слушатель не записан на этот курс")
+
+        total = self.lesson_repo.count_lessons(course_id)
+        done = self.lesson_progress_repo.count_completed(user_id, course_id)
+
+        progress = round(done / total * 100, 1) if total > 0 else 0.0
+
+        return {
+            "course_id": course_id,
+            "total_lessons": total,
+            "completed_lessons": done,
+            "progress": progress,
+        }
