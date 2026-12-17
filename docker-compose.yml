@@ -75,3 +75,14 @@ services:
       DB_NAME: course_db
     ports:
       - "8003:8000"
+
+  gateway:
+    build:
+      context: ./gateway
+    container_name: gateway_container
+    depends_on:
+      - user_service
+      - course_service
+      - enrollment_service
+    ports:
+      - "8080:80"

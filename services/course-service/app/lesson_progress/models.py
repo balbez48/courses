@@ -15,18 +15,18 @@ class LessonProgress:
 
 class BuilderLessonProgress:
     def __init__(self):
-        self._lesson_complete = BuilderLessonProgress()
+        self._lesson_complete = LessonProgress()
 
     def set_form_data(self, enrollment_id: int, lesson_id: int):
         self._lesson_complete.enrollment_id = enrollment_id
         self._lesson_complete.lesson_id = lesson_id
 
     def reset(self):
-        self._lesson = BuilderLessonProgress()
+        self._lesson = LessonProgress()
 
         return self._lesson_complete
 
-    def build(self) -> BuilderLessonProgress:
+    def build(self) -> LessonProgress:
         if not self._lesson_complete.enrollment_id:
             raise ValueError("enrollment_id is a required field.")
         if not self._lesson_complete.lesson_id:
