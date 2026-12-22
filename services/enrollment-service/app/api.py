@@ -9,6 +9,7 @@ from db.Database import Database
 from app.enrollment.service import EnrollmentService
 from app.enrollment.clients.course_client import CourseNotFoundError
 from app.enrollment.clients.user_client import UserServiceError
+from app.enrollment.postgres import AlreadyEnrolled, NoFreeSeats
 from app.container import build_enrollment_service
 
 app = FastAPI()
@@ -16,6 +17,14 @@ db = Database()
 
 SECRET = os.environ["JWT_SECRET"]
 bearer = HTTPBearer(auto_error=False)
+
+@app.exception_handler(AlreadyEnrolled)
+def already_handler(request, exc):
+    return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+@app.exception_handler(NoFreeSeats)
+def full_handler(request, exc):
+    return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 
 @app.exception_handler(LookupError)
@@ -60,10 +69,17 @@ def resolve_listener(user: dict, listener_id: int | None) -> int:
     return listener_id
 
 
-def get_service(user: dict = Depends(get_current_user)):
+def get_token(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> str:
+    if creds is None:
+        raise HTTPException(401, "Нет токена")
+    return creds.credentials
+
+
+def get_service(user: dict = Depends(get_current_user),
+                token: str = Depends(get_token)):
     conn = db._pool.getconn()
     try:
-        yield build_enrollment_service(conn, user_id=int(user["sub"]))
+        yield build_enrollment_service(conn, user_id=int(user["sub"]), token=token)
     finally:
         db._pool.putconn(conn)
 
@@ -73,7 +89,7 @@ def get_service(user: dict = Depends(get_current_user)):
 def active_count(course_id: int,
                  user: dict = Depends(get_current_user),
                  service: EnrollmentService = Depends(get_service)):
-    return {"count": len(service.get_listeners_by_course(course_id))}
+    return {"count": service.get_listeners_by_course(course_id)}
 
 
 @app.get("/enrollments/stats")

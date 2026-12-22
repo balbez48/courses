@@ -17,7 +17,7 @@ class CourseManagementFacade:
 
         course = (
             builder_course.set_form_data(
-                name_course=data.name,
+                name_course=data.name_course,
                 description=data.description,
                 hours=data.hours,
                 max_capacity=data.max_capacity
@@ -55,7 +55,7 @@ class CourseManagementFacade:
             enrolled = counts.get(course.course_id, 0)
             data.append({
                 "course_id": course.course_id,
-                "name": course.name,
+                "name_course": course.name_course,
                 "max_capacity": course.capacity,
                 "enrolled": enrolled,
                 "free_places": max(course.capacity - enrolled, 0),

@@ -8,7 +8,7 @@ class LessonData(BaseModel):
 
 
 class CourseCreateData(BaseModel):
-    name: str = Field(min_length=1, max_length=255)
+    name_course: str = Field(min_length=1, max_length=255)
     description: Optional[str] = None
     hours: int = Field(gt=0)
     creator: str = Field(min_length=1, max_length=128)
@@ -17,7 +17,7 @@ class CourseCreateData(BaseModel):
 
 
 class UpdateCourseData(BaseModel):
-    name: str = Field(min_length=1, max_length=255)
+    name_course: str = Field(min_length=1, max_length=255)
     description: Optional[str] = None
     hours: int = Field(gt=0)
     max_capacity: int = Field(gt=0, lt=51)

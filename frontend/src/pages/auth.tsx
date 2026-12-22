@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
+import { useEffect } from 'react';
+import { api } from './api'
 
 interface AuthState {
   token: string | null;
@@ -19,16 +21,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoginOpen, setLoginOpen] = useState(false);
 
   async function login(email: string, password: string) {
-    const res = await fetch('/user/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-    });
-    if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        throw new Error(body?.detail ?? `Ошибка ${res.status}`);
-    }
-    const data = await res.json();
+    const data = await api<{ token: string; role: string }>('/user/login', {
+      method: "POST",
+      body: JSON.stringify({ email, password }), 
+    }, { skipAuthReset: true} );
     localStorage.setItem('token', data.token);
     localStorage.setItem('role', data.role);
     setToken(data.token);
@@ -43,6 +39,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRole(null);
   }
 
+  //При загрузке странице делаем запрос, чтобы убедиться в токене
+  useEffect(() => {
+    if (token) api('/user/me').catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    console.log('AuthProvider: слушатель повешен');
+    function onExpired() {
+      console.log('AuthProvider: onExpired сработал');
+      setToken(null);
+      setRole(null);
+      setLoginOpen(true);
+    }
+    window.addEventListener('auth:expired', onExpired);
+    return () => window.removeEventListener('auth:expired', onExpired);
+  }, []);
+
   return (
     <AuthContext.Provider value={{ 
         token, role, login, logout,
@@ -52,7 +65,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
+
+  
 }
+
+
 
 // хук, которым страницы читают состояние
 export function useAuth() {

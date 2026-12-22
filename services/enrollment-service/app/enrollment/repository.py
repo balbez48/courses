@@ -23,8 +23,8 @@ class EnrollmentRepository(ABC):
         """Метод для получения количества слушателей по ID курса и со статусом ENROLLED"""
 
     @abstractmethod
-    def add_record(self, record: Enrollment) -> Enrollment:
-        """Метод для добавления записи в Enrollment"""
+    def enroll_if_free(self, enrollment: Enrollment, max_capacity: int) -> dict:
+        """Записывает на курс, если свободно"""
         
     @abstractmethod
     def edit_record(self, record_id: int, data: dict) -> Enrollment:
@@ -32,7 +32,8 @@ class EnrollmentRepository(ABC):
         Метод для изменения записи в Enrollment
 
         Изменяет поля: "status"
-        """ 
+        """
+    
 
 
 class LoggingEnrollmentRepository(EnrollmentRepository):
@@ -49,16 +50,14 @@ class LoggingEnrollmentRepository(EnrollmentRepository):
     def get_listeners_by_course(self, course_id: int) -> int:
         return self._wrapped.get_listeners_by_course(course_id)
 
-    def add_record(self, enrollment: Enrollment) -> Enrollment:
-        created_enrollment = self._wrapped.add_record(enrollment)
-
-        # Добавили объект в таблицу -> Получили ID созданного объекта -> Логируем действие
+    def enroll_if_free(self, enrollment: Enrollment, max_capacity: int) -> dict:
+        created_enrollment = self._wrapped.enroll_if_free(enrollment, max_capacity)
 
         self._log.log_action(
             user_id=enrollment.id,
             action_type='CREATE',
             entity_name='ENROLLMENT',
-            entity_id=created_enrollment.listener_id
+            entity_id=created_enrollment["listener_id"]
         )
 
         return created_enrollment

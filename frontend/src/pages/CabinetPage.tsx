@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from './auth';
+import { api } from './api';
 import './css/cabinet/user.css';
 
 interface Profile {
@@ -14,26 +15,43 @@ export function CabinetPage() {
     const [profile, setProfile] = useState<Profile | null>(null);
     const [error, setError] = useState('');
 
-    useEffect(() => {
-        async function loadProfile() {
-        try {
-            const res = await fetch('/user/me', {
-            headers: { Authorization: `Bearer ${token}` },
-            });
-            if (!res.ok) {
-            const body = await res.json().catch(() => null);
-            throw new Error(body?.detail ?? `Ошибка ${res.status}`);
-            }
-            setProfile(await res.json());
-            setError('');
-        } catch (e) {
-            setError((e as Error).message);
-        }
-        }
-        loadProfile();
-    }, [token]);
+    // useEffect(() => {
+    //     async function loadProfile() {
+    //     try {
+    //         const res = await fetch('/user/me', {
+    //         headers: { Authorization: `Bearer ${token}` },
+    //         });
+    //         if (!res.ok) {
+    //         const body = await res.json().catch(() => null);
+    //         throw new Error(body?.detail ?? `Ошибка ${res.status}`);
+    //         }
+    //         setProfile(await res.json());
+    //         setError('');
+    //     } catch (e) {
+    //         setError((e as Error).message);
+    //     }
+    //     }
+    //     loadProfile();
+    // }, [token]);
 
-    // Такой же запрос нужно будет сделать на получение курсов у enrollment
+    useEffect(() => {
+        if (!token) return;
+
+        async function loadProfile() {
+            try {
+                const data = await api<Profile> ("/user/me")
+                setProfile(data);
+                setError('');  
+            } catch (e) { 
+                setError((e as Error).message) 
+            } 
+        }
+
+        loadProfile();
+        
+    }, [token])
+
+    
 
     
 

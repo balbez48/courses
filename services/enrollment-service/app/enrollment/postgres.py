@@ -2,6 +2,9 @@ from .repository import EnrollmentRepository
 from .models import Enrollment
 from psycopg2 import Error
 
+class AlreadyEnrolled(Exception): pass
+class NoFreeSeats(Exception): pass
+
 class AuditRepository:
     def __init__(self, conn):
         self._conn = conn
@@ -87,22 +90,39 @@ class Record(EnrollmentRepository):
         finally:
             cur.close()
 
-    def add_record(self, record: Enrollment) -> Enrollment:
+    def enroll_if_free(self, e, max_capacity: int):
         cur = self._conn.cursor()
         try:
+            # блокируем по курсу: параллельные записи на него встают в очередь
+            cur.execute("SELECT pg_advisory_xact_lock(%s)", (e.course_id,))
+
+            cur.execute(
+                "SELECT 1 FROM enrollments WHERE listener_id=%s AND course_id=%s AND status <> 'CANCELLED'",
+                (e.listener_id, e.course_id),
+            )
+            if cur.fetchone():
+                raise AlreadyEnrolled("Вы уже записаны на этот курс")
+
+            cur.execute(
+                "SELECT COUNT(*) FROM enrollments WHERE course_id=%s AND status <> 'CANCELLED'",
+                (e.course_id,),
+            )
+            if cur.fetchone()[0] >= max_capacity:
+                raise NoFreeSeats("Нет свободных мест")
+
             cur.execute(
                 """
-                INSERT INTO enrollments (listener_id, course_id, status)
-                VALUES (%s, %s, %s) RETURNING *
+                INSERT INTO enrollments (listener_id, course_id, enrollment_date, status)
+                VALUES (%s, %s, %s, %s) RETURNING id
                 """,
-                (record.listener_id, record.course_id, record.status)
+                (e.listener_id, e.course_id, e.enrollment_date, e.status),
             )
+            new_id = cur.fetchone()[0]
             self._conn.commit()
-            row = cur.fetchone()
-            return Enrollment(*row)
-        except Error as e:
+            return {"id": new_id, "course_id": e.course_id, "listener_id": e.listener_id}
+        except Exception:
             self._conn.rollback()
-            raise e
+            raise
         finally:
             cur.close()
 
