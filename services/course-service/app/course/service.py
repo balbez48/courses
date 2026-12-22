@@ -22,9 +22,9 @@ class CourseService:
         """Изменять информацию о курсах"""
         return self.course_repo.edit_record(course_id, data)
 
-    def remove_course(self, course_id: int) -> bool:
+    def remove_course(self, course_id: int) -> dict:
         """Удалить курс"""
-        return self.course_facade.delete_course_safely(course_id)
+        return self.facade.delete_course_safely(course_id)
 
     def get_courses_popularity(self) -> list:
         """Фильт курсов по заполненности"""

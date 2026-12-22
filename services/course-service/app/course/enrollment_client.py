@@ -5,6 +5,9 @@ import requests
 class EnrollmentServiceError(Exception):
     """enrollment-service недоступен или вернул неверный ответ."""
 
+class EnrollmentNotFoundError(EnrollmentServiceError):
+    """Запрошенный курс не найден в course-service."""
+
 
 class EnrollmentClient(ABC):
     @abstractmethod
@@ -17,15 +20,25 @@ class EnrollmentClient(ABC):
 
 
 class EnrollmentAdapter(EnrollmentClient):
-    def __init__(self, base_url: str, timeout: float = 3.0):
+    def __init__(self, base_url: str, token: str, timeout: float = 3.0):
         self._url = base_url.rstrip('/')
+        self._token = token
         self._timeout = timeout
 
     def _get(self, path: str, params: dict | None = None):
         try:
-            resp = requests.get(f"{self._url}{path}", params=params, timeout=self._timeout)
+            resp = requests.get(
+                f"{self._url}{path}",
+                params=params,
+                timeout=self._timeout,
+                headers={"Authorization": f"Bearer {self._token}"},
+            )
+            if resp.status_code == 404:
+                raise EnrollmentNotFoundError(path)
             resp.raise_for_status()
             return resp.json()
+        except EnrollmentNotFoundError:
+            raise
         except (requests.RequestException, ValueError) as e:
             raise EnrollmentServiceError(f"enrollment-service: {e}") from e
 

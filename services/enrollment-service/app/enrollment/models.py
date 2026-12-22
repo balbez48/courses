@@ -23,10 +23,6 @@ class BuilderEnrollment:
     def __init__(self):
         self._enroll = Enrollment()
 
-    def set_enrollment_id(self, id: int):
-        self._enroll.id = id
-        return self
-
     def set_form_data(self, enrollment_date: str, finish_date: str | None, status: str):
         self._enroll.enrollment_date = enrollment_date
         self._enroll.finish_date = finish_date

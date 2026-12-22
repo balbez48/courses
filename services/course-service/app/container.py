@@ -13,11 +13,11 @@ from app.course.facade import CourseManagementFacade
 from app.course.enrollment_client import EnrollmentAdapter
 from app.course.service import CourseService
 
-def build_course_service(conn, user_id: int) -> CourseService:
+def build_course_service(conn, user_id: int, token: str) -> CourseService:
     course_repo = LoggingCourseRepository(CourseRecord(conn), AuditCourse(conn))
     lesson_repo = LoggingLessonRepository(LessonRecord(conn), AuditLesson(conn))
     progress_repo = LoggingLessonProgressRepository(LessonProgressRecord(conn), AuditLessonProgress(conn))
-    enroll_client = EnrollmentAdapter('http://enrollment_service:8000')
+    enroll_client = EnrollmentAdapter('http://enrollment_service:8000', token)
 
     facade = CourseManagementFacade(course_repo, lesson_repo, enroll_client)
     return CourseService(course_repo, lesson_repo, progress_repo, facade)

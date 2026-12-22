@@ -145,3 +145,24 @@ class Record(EnrollmentRepository):
             raise e
         finally:
             cur.close()
+
+    def get_stats(self) -> list[dict]:
+        cur = self._conn.cursor()
+        try:
+            cur.execute(
+                """
+                SELECT course_id, COUNT(*) AS enrolled
+                FROM enrollments
+                WHERE status <> 'CANCELLED'
+                GROUP BY course_id
+                """
+            )
+            return [
+                {"course_id": row[0], "enrolled": row[1]}
+                for row in cur.fetchall()
+            ]
+        except Error:
+            self._conn.rollback()
+            raise
+        finally:
+            cur.close()

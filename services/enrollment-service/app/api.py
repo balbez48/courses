@@ -91,11 +91,11 @@ def active_count(course_id: int,
                  service: EnrollmentService = Depends(get_service)):
     return {"count": service.get_listeners_by_course(course_id)}
 
-
+# Для курсов, чтобы отобразить популярность курсов
 @app.get("/enrollments/stats")
 def stats(user: dict = Depends(get_current_user),
           service: EnrollmentService = Depends(get_service)):
-    return service.get_stats()   # [{"course_id": 1, "enrolled": 12}, ...] нужно написать
+    return service.get_stats()   # [{"course_id": 1, "enrolled": 12}, ...] 
 
 
 # --- запись и отмена ---

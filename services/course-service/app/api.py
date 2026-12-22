@@ -45,10 +45,17 @@ def require_role(*roles):
     return checker
 
 
-def get_service(user: dict = Depends(get_current_user)):
+def get_token(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> str:
+    if creds is None:
+        raise HTTPException(401, "Нет токена")
+    return creds.credentials
+
+
+def get_service(user: dict = Depends(get_current_user),
+                token: str = Depends(get_token)):
     conn = db._pool.getconn()
     try:
-        yield build_course_service(conn, user_id=int(user["sub"]))
+        yield build_course_service(conn, user_id=int(user["sub"]), token=token)
     finally:
         db._pool.putconn(conn)
 

@@ -64,7 +64,7 @@ class CourseManagementFacade:
 
 
 
-    def delete_course_safely(self, course_id: int) -> bool:
+    def delete_course_safely(self, course_id: int) -> dict:
         """
         Безопасное удаление курса по правилам ТЗ:
         Проверяет, есть ли активные слушатели (ENROLLED, IN_PROGRESS).
@@ -74,7 +74,7 @@ class CourseManagementFacade:
         active_enrollments = self.enrollment_client.get_active_count(course_id)
         
         if active_enrollments > 0:
-            raise ValueError("Нельзя удалить курс с активными слушателями (статусы ENROLLED или IN_PROGRESS)")
+            return {"course_id": course_id, "course_deleted" : False}
 
         self.course_repo.remove_record(course_id)
-        return True
+        return {"course_id": course_id, "course_deleted" : True}

@@ -24,22 +24,18 @@ class EnrollmentService:
                                     status="ENROLLED")
                     .build())
 
-        # проверка мест, дубля и вставка в одной транзакции
         return self.repository.enroll_if_free(enrollment, max_capacity)
 
-    # Метод будет дописан, когда будет готов сервис с пользователями и ролями. Пока что оставлю заглушку
+    def get_stats(self) -> list:
+        """Возвращает список из словарей {course_id, enrolled}"""
+        return self.repository.get_stats()
+
     def get_listeners_by_course(self, course_id):
         """Получить список слушателей на указанном курсе"""
-        # Сначала проверяем может ли пользователь сделать такой запрос (роль, авторизация)
-        
-        # У EnrollmentService получаем список слушателей на курсе, состящий из ID
-        # Делаем запрос к UserService, чтобы получить данные о пользователях по ID
-        # Возвращаем список пользователей
         return self.repository.get_listeners_by_course(course_id) 
 
     def get_courses_for_listener(self, listener_id):
         """Получить список курсов, на которые записан слушатель"""
-
         return self.repository.get_enrollments_by_listener(listener_id)
 
     def unenroll_listener(self, listener_id, course_id):

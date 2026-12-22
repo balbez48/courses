@@ -33,6 +33,10 @@ class EnrollmentRepository(ABC):
 
         Изменяет поля: "status"
         """
+
+    @abstractmethod
+    def get_stats(self) -> list:
+        """Метод для получения списка курсов по их ID и их заполненность"""
     
 
 
@@ -50,14 +54,17 @@ class LoggingEnrollmentRepository(EnrollmentRepository):
     def get_listeners_by_course(self, course_id: int) -> int:
         return self._wrapped.get_listeners_by_course(course_id)
 
+    def get_stats(self) -> list:
+        return self._wrapped.get_stats()
+
     def enroll_if_free(self, enrollment: Enrollment, max_capacity: int) -> dict:
         created_enrollment = self._wrapped.enroll_if_free(enrollment, max_capacity)
 
         self._log.log_action(
-            user_id=enrollment.id,
+            user_id=created_enrollment["listener_id"],
             action_type='CREATE',
             entity_name='ENROLLMENT',
-            entity_id=created_enrollment["listener_id"]
+            entity_id=created_enrollment["course_id"]
         )
 
         return created_enrollment
