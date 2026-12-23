@@ -24,10 +24,6 @@ export function Header() {
         {token
             ? <button className='header-button'><Link to="/cabinet">Личный кабинет ({role})</Link></button>
             : <button className='header-button' onClick={openLogin}>Войти</button>}
-
-        <button onClick={() => window.dispatchEvent(new Event('auth:expired'))}>
-          Тест выхода
-        </button>
     </header>
   );
 }
