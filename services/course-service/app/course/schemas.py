@@ -2,6 +2,7 @@ from typing import List, Optional
 from pydantic import BaseModel, Field
 
 class LessonData(BaseModel):
+    order_num: int = Field(gt=1)
     title: str = Field(min_length=1, max_length=255)
     resource: Optional[str] = None
     homework: Optional[str] = None

@@ -4,35 +4,26 @@ import { api } from './api';
 import './css/cabinet/user.css';
 
 interface Profile {
-  user_id: number;
-  name: string;
-  email: string;
-  role: string;
+    user_id: number;
+    name: string;
+    email: string;
+    role: string;
 }
 
-export function CabinetPage() {
-    const { token, logout} = useAuth();
-    const [profile, setProfile] = useState<Profile | null>(null);
-    const [error, setError] = useState('');
+interface Course {
+    enrollment_id: number,
+    course_id: number;
+    name: string;
+    progress: number | null;
+    status: string;
+}
 
-    // useEffect(() => {
-    //     async function loadProfile() {
-    //     try {
-    //         const res = await fetch('/user/me', {
-    //         headers: { Authorization: `Bearer ${token}` },
-    //         });
-    //         if (!res.ok) {
-    //         const body = await res.json().catch(() => null);
-    //         throw new Error(body?.detail ?? `Ошибка ${res.status}`);
-    //         }
-    //         setProfile(await res.json());
-    //         setError('');
-    //     } catch (e) {
-    //         setError((e as Error).message);
-    //     }
-    //     }
-    //     loadProfile();
-    // }, [token]);
+
+export function CabinetPage() {
+    const { token, logout } = useAuth();
+    const [profile, setProfile] = useState<Profile | null>(null);
+    const [courses, setCourses] = useState<Course[]>([])
+    const [error, setError] = useState('');
 
     useEffect(() => {
         if (!token) return;
@@ -50,6 +41,31 @@ export function CabinetPage() {
         loadProfile();
         
     }, [token])
+
+    useEffect(() => {
+        if (!token) return;
+
+        async function loadCourses() {
+            try {
+                const data = await api<Course[]> ("/enrollments/my")
+                setCourses(data);
+                setError('');  
+            } catch (e) { 
+                setError((e as Error).message) 
+            } 
+        }
+
+        loadCourses();
+        
+    }, [token])
+
+    const dataCourses = courses.map((course) => (
+        <li key={course.enrollment_id} className="course-card">
+            <h2 className="course-name">{course.name ?? 'Курс удалён'}</h2>
+            <p>Статус: {course.status}</p>
+            <p>Прогресс: {course.progress ?? 0}%</p>
+        </li>
+    ));
 
     
 
@@ -70,6 +86,10 @@ export function CabinetPage() {
 
                 <div className="my-courses">
                     <h3 className='title-my-courses'>Список моих курсов</h3>
+                    <ul className="list-courses">
+                        { dataCourses }
+                    </ul>
+                    
                 </div>
             </div>
         </>

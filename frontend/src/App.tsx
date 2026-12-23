@@ -22,7 +22,7 @@ export function App() {
               
               <Route path="/main" element={<RequireAuth><MainPage /></RequireAuth>} />
               <Route path="/catalog" element={<RequireAuth><CatalogPage /></RequireAuth>} />
-              <Route path="/course" element={<RequireAuth><CoursePage /></RequireAuth>} />
+              <Route path="/course/:courseId" element={<RequireAuth><CoursePage /></RequireAuth>} />
               <Route path="/cabinet" element={<RequireAuth><CabinetPage /></RequireAuth>} />
               <Route path="/sertificate" element={<RequireAuth><SertificatePage /></RequireAuth>} />
               <Route path="*" element={<Navigate to="/main" replace />} />

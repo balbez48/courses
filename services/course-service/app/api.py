@@ -100,9 +100,19 @@ def remove_course(course_id: int,
 
 
 @app.post("/course/add-lesson/{course_id}")
-def add_lesson(course_id: int, data: dict, user=Depends(require_role("TEACHER", "ADMIN")),
+def add_lesson(course_id: int, data: LessonData, user=Depends(require_role("TEACHER", "ADMIN")),
                   service: CourseService = Depends(get_service)):
     return service.add_lesson_in_course(course_id, data)
+
+
+@app.post("/course/add-lesson/{course_id}")
+def add_lesson(course_id: int, data: LessonData, user=Depends(require_role("TEACHER", "ADMIN")),
+                  service: CourseService = Depends(get_service)):
+    return service.add_lesson_in_course(course_id, data)
+
+@app.get("/course/lessons/{course_id}")
+def get_lessons(course_id: int, service: CourseService = Depends(get_service)):
+    return service.get_lessons(course_id)
 
 
 

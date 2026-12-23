@@ -21,10 +21,6 @@ class BuilderCourseLesson:
     def __init__(self):
         self._lesson = CourseLesson()
 
-    def set_course_id(self, course_id: int):
-        self._lesson.course_id = course_id
-        return self
-
     def set_form_data(self, title: str, resource: str, homework: str | None = None):
         self._lesson.title = title
         self._lesson.resource = resource

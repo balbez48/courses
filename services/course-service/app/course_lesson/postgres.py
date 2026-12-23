@@ -28,7 +28,37 @@ class Record(LessonRepository):
     def __init__(self, connect):
         self._conn = connect
 
-    def add_record(self, lesson: CourseLesson) -> CourseLesson:
+    def get_lessons(self, course_id: int) -> list[dict]:
+        cur = self._conn.cursor()
+        try:
+            cur.execute(
+                """
+                SELECT lesson_id, course_id, order_num, title, resource, homework
+                FROM course_lesson
+                WHERE course_id = %s
+                ORDER BY order_num
+                """,
+                (course_id,),
+            )
+            return [
+                {
+                    "lesson_id": row[0],
+                    "course_id": row[1],
+                    "order_num": row[2],
+                    "title": row[3],
+                    "resource": row[4],
+                    "homework": row[5],
+                }
+                for row in cur.fetchall()
+            ]
+        except Exception:
+            self._conn.rollback()
+            raise
+        finally:
+            cur.close()
+
+
+    def add_record(self, course_id: int, lesson: CourseLesson) -> dict:
         cur = self._conn.cursor()
         try:
             cur.execute(
@@ -37,17 +67,15 @@ class Record(LessonRepository):
                 VALUES (%s, %s, %s, %s, %s)
                 RETURNING lesson_id
                 """,
-                (lesson.course_id, lesson.order_num, lesson.title,
+                (course_id, lesson.order_num, lesson.title,
                 lesson.resource, lesson.homework),
             )
-            lesson.lesson_id = cur.fetchone()[0]    # id выдала БД
+            lesson_id = cur.fetchone()[0]
             self._conn.commit()
-            return lesson
-        
-        except Error as e:
+            return {**lesson, "lesson_id": lesson_id, "course_id": course_id}
+        except Exception:
             self._conn.rollback()
             raise
-
         finally:
             cur.close()
     

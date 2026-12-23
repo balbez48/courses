@@ -1,45 +1,81 @@
+
+
+import { useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useAuth } from './auth';
+import { api } from './api';
+
 import './css/course/lessons.css'
 
+interface Course {
+    id: number;
+    name_course: string;
+    description: string,
+    hours: number;
+    creator: string;
+    max_capacity: number;
+}
+
+interface Lesson {
+    lesson_id: number;
+    course_id: number;
+    order_num: number;
+    title: string;
+    resource: string;
+    homework: string;
+}
+
 export function CoursePage() {
+    const { courseId } = useParams();
+    const { token } = useAuth();
+    const [course, setCourse] = useState<Course | null>(null);
+    const [lessons, setLessons] = useState<Lesson[]>([]);
+    const [error, setError] = useState('');
+    // const [message, setMessage] = useState('');
 
-    const dataCourse = {
-        id: 1,
-        name: 'Python Programming',
-        description: 'Вставь сюда красивое описание курса, чтобы оно выглядело аккуратно и не выходило за пределы карточки.',
-        hours: 10,
-        creator: 'Иван Иванов',
-        max_capacity: 20
-    }
+    useEffect(() => {
+        if (!token || !courseId) return;
 
-    const dataLessons = [{
-        lesson_id: 1,
-        course_id: 1,
-        order_num: 1,
-        title: 'Введение в Python',
-        resource: 'https://www.python.org/',
-        homework: 'Create a simple Python program that prints "Hello, World!" to the console.'
+        async function loadCourse() {
+            try {
+                const data = await api<Course> (`/api/course/${courseId}`)
+                setCourse(data);
+                setError('');  
+            } catch (e) { 
+                setError((e as Error).message) 
+            } 
+        }
 
-    }, {
-        lesson_id: 2,
-        course_id: 1,
-        order_num: 2,
-        title: 'Переменные и типы данных',
-        resource: 'https://docs.python.org/3/tutorial/introduction.html',
-        homework: 'Write a Python program that demonstrates the use of different data types.'
-    }, {
-        lesson_id: 3,
-        course_id: 1,
-        order_num: 3,
-        title: 'Условные операторы',
-        resource: 'https://docs.python.org/3/tutorial/introduction.html',
-        homework: 'Write a Python program that demonstrates the use of conditional statements.'
-    }]
+        loadCourse();
+            
+    }, [token, courseId])
+
+    useEffect(() => {
+        if (!token || !courseId) return;
+
+        async function loadLessons() {
+            try {
+                const data = await api<Lesson[]> (`/api/course/lessons/${courseId}`)
+                setLessons(data);
+                setError('');  
+            } catch (e) { 
+                setError((e as Error).message) 
+            } 
+        }
+
+        loadLessons();
+            
+    }, [token, courseId])
 
 
     const isAuthenticated = true; // замените на состояние вашей авторизации
     const enrolledCount = 5;       // количество записанных, получите из API
 
-    const isFull = enrolledCount >= dataCourse.max_capacity;
+    if (error) return <p>Ошибка: {error}</p>;
+    if (!token) return <p>Войдите, чтобы увидеть курс</p>;
+    if (!course) return <p>Загрузка...</p>;
+
+    const isFull = enrolledCount >= course.max_capacity;
     const buttonState = !isAuthenticated
         ? 'signin'
         : isFull
@@ -52,7 +88,7 @@ export function CoursePage() {
         default: 'Записаться на курс',
     };
 
-    const courseLessons = dataLessons.map((lesson) => {
+    const courseLessons = lessons.map((lesson) => {
         return (
             <li className="lesson-card" key={lesson.lesson_id}>
                 <details>
@@ -75,8 +111,8 @@ export function CoursePage() {
             <div className="course-page">    
                 <div className="course-content">   
                     <div className="course-title">
-                        <h1 className="course-title-text">{dataCourse.name}</h1>
-                        <h3 className="course-title-description">{dataCourse.description}</h3>
+                        <h1 className="course-title-text">{course.name_course}</h1>
+                        <h3 className="course-title-description">{course.description}</h3>
                     </div>
 
                     <div className="block-of-lessons">
@@ -88,12 +124,12 @@ export function CoursePage() {
                 </div>
 
                 <div className="course-info">
-                    <p className="hours-description">Объём: {dataCourse.hours} академических часов</p>
-                    <p className="name-description">Преподаватель: {dataCourse.creator}</p>
+                    <p className="hours-description">Объём: {course.hours} академических часов</p>
+                    <p className="name-description">Преподаватель: {course.creator}</p>
                     <div className="course-bottom">  
-                        <p className="capacity-description">Свободно {4} мест из {dataCourse.max_capacity}</p>
+                        <p className="capacity-description">Свободно {4} мест из {course.max_capacity}</p>
                         <div className='line-progess'>
-                            <div className='progress-bar' style={{ width: `${(enrolledCount / dataCourse.max_capacity) * 100}%` }}></div>
+                            <div className='progress-bar' style={{ width: `${(enrolledCount / course.max_capacity) * 100}%` }}></div>
                         </div>
                         <button className={`enroll-button ${buttonState}`} disabled={buttonState === 'full'}>
                             {buttonLabels[buttonState]}
@@ -105,24 +141,3 @@ export function CoursePage() {
         </>
     )
 }
-
-// CREATE TABLE IF NOT EXISTS courses (
-//     id SERIAL PRIMARY KEY,
-//     name_course VARCHAR(255) NOT NULL,
-//     description TEXT,
-//     hours INTEGER NOT NULL,
-//     creator VARCHAR(128) NOT NULL,
-//     max_capacity INTEGER NOT NULL CHECK (max_capacity > 0 AND max_capacity < 51)
-// );
-
-// CREATE TABLE IF NOT EXISTS course_lesson (
-//     lesson_id SERIAL PRIMARY KEY,
-//     course_id INTEGER NOT NULL REFERENCES courses (id) ON DELETE CASCADE,
-//     order_num INTEGER NOT NULL,
-//     title VARCHAR(255) NOT NULL,
-//     resource TEXT,
-//     homework TEXT
-// );
-
-// -- Создаем индекс
-// CREATE INDEX IF NOT EXISTS idx_course_lesson_course ON course_lesson (course_id, order_num);

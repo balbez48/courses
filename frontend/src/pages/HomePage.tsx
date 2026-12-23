@@ -1,55 +1,54 @@
+import { Link } from 'react-router-dom';
+
+import { useEffect, useState } from 'react';
+import { useAuth } from './auth';
+import { api } from './api';
+
 import './css/course-cards.css'
 import './css/search-bar.css'
 
+interface Course {
+    id: number;
+    name_course: string;
+    description: string,
+    hours: number;
+    creator: string;
+    max_capacity: number;
+}
+
+
 export function MainPage() {
+    const { token } = useAuth();
+    const [courses, setCourses] = useState<Course[]>([])
+    const [error, setError] = useState('');
 
-    const data = [{
-        id: 1,
-        name: 'Python Programming',
-        description: 'This is a sample course.',
-        hours: 10,
-        max_capacity: 20
-    }, {
-        id: 2,
-        name: 'JavaScript Programming',
-        description: 'This is a sample course.',
-        hours: 15,
-        max_capacity: 25
-    }, {
-        id: 3,
-        name: 'Java Programming',
-        description: 'Это поможет убедиться, что текст не выходит за пределы карточки и выглядит аккуратно.',
-        hours: 20,
-        max_capacity: 30
-    }, {
-        id: 4,
-        name: 'C++ Programming',
-        description: 'This is a sample course.',
-        hours: 25,
-        max_capacity: 35
-    }, {
-        id: 5,
-        name: 'Ruby Programming',
-        description: 'This is a sample course.',
-        hours: 30,
-        max_capacity: 40
-    }, {
-        id: 6,
-        name: 'Go Programming',
-        description: 'This is a sample course.',
-        hours: 35,
-        max_capacity: 45
-    }]
+    useEffect(() => {
+        if (!token) return;
 
+        async function loadCourses() {
+            try {
+                const data = await api<Course[]> ("/courses")
+                setCourses(data);
+                setError('');  
+            } catch (e) { 
+                setError((e as Error).message) 
+            } 
+        }
 
-    const courseCards = data.map((course) => {
+        loadCourses();
+        
+    }, [token])
+
+    if (error) return <p style={{ color: 'red' }}>{error}</p>; 
+
+    const courseCards = courses.map((course) => {
         return (
             <li key={course.id} className="course-card">
-                <h2 className='course-name'>{course.name}</h2>
+                <h2 className='course-name'>{course.name_course}</h2>
                 <p className='course-description'>{course.description}</p>
                 <p className='course-hours'>Время на прохождение: {course.hours}</p>
                 <p className='course-capacity'>Количество мест: {course.max_capacity}</p>
-                <button className="enroll-button">Записаться</button>
+                <Link to={`/course/${course.id}`} className="enroll-button">Записаться</Link >
             </li>
         )
     })

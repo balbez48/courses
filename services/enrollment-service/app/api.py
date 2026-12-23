@@ -97,6 +97,12 @@ def stats(user: dict = Depends(get_current_user),
           service: EnrollmentService = Depends(get_service)):
     return service.get_stats()   # [{"course_id": 1, "enrolled": 12}, ...] 
 
+# Данные в нужной форме для фронта 
+@app.get("/enrollments/full-stats")
+def stats(user: dict = Depends(get_current_user),
+          service: EnrollmentService = Depends(get_service)):
+    return service.get_fullstats()
+
 
 # --- запись и отмена ---
 @app.post("/enrollments/{course_id}")

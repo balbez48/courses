@@ -14,6 +14,14 @@ class CourseService:
         """Добавить урок в указанный курс"""
         return self.lesson_repo.add_record(course_id, data)
 
+    def get_lessons(self, course_id: int) -> list[dict]:
+        """Получить все уроки на конкретном курсе"""
+        course = self.course_repo.course_details(course_id)
+        if course is None:
+            raise LookupError(f"Курс {course_id} не найден")   # 404
+
+        return self.lesson_repo.get_lessons(course_id)
+
     def get_courses_all(self) -> list:
         """Просматривать список курсов"""
         return self.course_repo.get_courses()

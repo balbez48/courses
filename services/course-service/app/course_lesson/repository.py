@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
-from .models import CourseLesson
+from .models import CourseLesson, BuilderCourseLesson
+
+
 
 if TYPE_CHECKING:
     from .postgres import AuditRepository
@@ -10,7 +12,11 @@ if TYPE_CHECKING:
     
 class LessonRepository(ABC):
     @abstractmethod
-    def add_record(self, lesson: CourseLesson) -> CourseLesson:
+    def get_lessons(self, course_id: int) -> list[dict]:
+        """Метод для получения всех уроков на курсе"""
+
+    @abstractmethod
+    def add_record(self, course_id: int, lesson: dict) -> dict:
         """Метод для создания записи в CourseLesson(создание урока)"""
         
     
@@ -34,8 +40,14 @@ class LoggingLessonRepository(LessonRepository):
         self._wrapped = wrapped
         self._log = log_report
 
-    def add_record(self, lesson: CourseLesson) -> CourseLesson:
-        created_lesson = self._wrapped.add_record(lesson)
+    def get_lessons(self, course_id: int) -> list[dict]:
+        return self._wrapped.get_lessons(course_id)
+
+    def add_record(self, course_id: int, lesson: dict) -> dict:
+        builder = BuilderCourseLesson()
+        cur_lesson = builder.set_form_data(lesson["title"],lesson["resource"],lesson["homework"]).set_order_num(lesson["order_num"]).build()
+
+        created_lesson = self._wrapped.add_record(course_id, cur_lesson)
 
         self._log.log_action(
             user_id=1,
