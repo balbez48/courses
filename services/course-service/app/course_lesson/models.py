@@ -37,8 +37,6 @@ class BuilderCourseLesson:
         return self._lesson
 
     def build(self) -> CourseLesson:
-        if not self._lesson.course_id:
-            raise ValueError("course_id is a required field.")
         if not self._lesson.title:
             raise ValueError("The lesson should have a title.")
         cur_record = self._lesson

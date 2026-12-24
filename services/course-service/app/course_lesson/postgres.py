@@ -72,7 +72,13 @@ class Record(LessonRepository):
             )
             lesson_id = cur.fetchone()[0]
             self._conn.commit()
-            return {**lesson, "lesson_id": lesson_id, "course_id": course_id}
+            return {"lesson_id": lesson_id,
+                    "course_id": course_id,
+                    "order_num": lesson.order_num,
+                    "title": lesson.title,
+                    "resource": lesson.resource,
+                    "homework": lesson.homework,
+            }
         except Exception:
             self._conn.rollback()
             raise

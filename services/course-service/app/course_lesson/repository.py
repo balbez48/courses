@@ -45,7 +45,7 @@ class LoggingLessonRepository(LessonRepository):
 
     def add_record(self, course_id: int, lesson: dict) -> dict:
         builder = BuilderCourseLesson()
-        cur_lesson = builder.set_form_data(lesson["title"],lesson["resource"],lesson["homework"]).set_order_num(lesson["order_num"]).build()
+        cur_lesson = builder.set_form_data(lesson.title, lesson.resource, lesson.homework).set_order_num(lesson.order_num).build()
 
         created_lesson = self._wrapped.add_record(course_id, cur_lesson)
 
@@ -53,7 +53,7 @@ class LoggingLessonRepository(LessonRepository):
             user_id=1,
             action_type='CREATE',
             entity_name='LESSON',
-            entity_id=created_lesson.lesson_id
+            entity_id=created_lesson["lesson_id"]
         )
 
         return created_lesson

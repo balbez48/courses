@@ -23,5 +23,5 @@ CREATE TABLE IF NOT EXISTS lesson_progres (
     id SERIAL PRIMARY KEY,
     enrollment_id INTEGER NOT NULL,
     lesson_id INTEGER NOT NULL,
-    completed_at timestamp,
+    completed_at timestamp
 );
