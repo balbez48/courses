@@ -1,2 +1,7 @@
 psycopg2
 fastapi
+pydantic
+requests
+uvicorn
+pyjwt
+bcrypt

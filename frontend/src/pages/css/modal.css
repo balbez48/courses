@@ -1,0 +1,44 @@
+* {
+    font-family: 'Inter', sans-serif;
+    line-height: 1.45;
+    padding: 0;
+    margin: 0;
+}
+
+.form-modal {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    background: #fff;
+    border-radius: 32px;
+    padding: 36px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.25);
+}
+
+.head-modal {
+    text-align: center;
+    color: #14532d;
+    font-size: 26px;
+}
+
+.form-modal>input {
+    height: 48px;
+    box-sizing: border-box;
+    padding: 0 18px;
+    border: 1px solid #8fb89d;
+    border-radius: 999px;
+    font: 14px Inter,sans-serif;
+}
+
+.form-modal>button {
+    min-height: 48px;
+    border: 0;
+    border-radius: 999px;
+    background: #14532d;
+    color: #fff;
+    font: 600 15px Inter,sans-serif;
+}

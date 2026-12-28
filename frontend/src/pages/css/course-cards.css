@@ -1,0 +1,85 @@
+* {
+    font-family: 'Inter', sans-serif;
+    line-height: 1.45;
+    padding: 0;
+    margin: 0;
+}
+
+.course-list {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    justify-content: space-between;
+    list-style: none;
+    padding: 0;
+    margin: 0 60px 0 60px;
+    text-align: left;
+}
+
+.course-card {
+    display: flex;
+    flex-direction: column;
+    width: 30%;
+    margin-right: 16px;
+    min-height: 241px;
+    border: 1px solid #CFE6D6;
+    border-radius: 32px;
+    padding: 21px;
+    box-sizing: border-box;
+    margin-bottom: 24px;
+}
+
+.course-name {
+    font-size: 18;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #14532D;
+    
+}
+
+.course-description {
+    font-size: 14;
+    margin-bottom: 12px;
+    color: #44604F;
+}
+
+.course-hours {
+    font-size: 12;
+    color: #44604F;
+    margin-top: auto;
+    margin-bottom: 12px;
+}
+
+.course-capacity {
+    font-size: 14;
+    color: #14532D;
+    font-weight: bolder;
+    margin-bottom: 12px;
+}
+
+.enroll-button {
+    background-color: #14532D;
+    color: white;
+    border: none;
+    border-radius: 20px;
+
+    height: 44px;
+    width: 100%;
+    padding: 10px 20px;
+    text-align: center;
+    text-decoration: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 14;
+    margin-top: 0;
+    cursor: pointer;
+}
+
+.enroll-button:hover {
+    background-color: #237A57;
+}
+
+
