@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useAuth } from './auth';
 import { api } from './api';
 import './css/cabinet/user.css';
+import './css/buttons.css'
+import './css/cabinet/profile.css';
 
 interface Profile {
     user_id: number;
@@ -81,7 +83,7 @@ export function CabinetPage() {
                     <h2 className='profile-name'>{profile.name}</h2>
                     <p className='profile-email'>Email: {profile.email}</p>
                     <p className='profile-role'>Роль: {profile.role}</p>
-                    <button className='profile-button' onClick={logout}>Выйти из аккаунта</button>
+                    <button className='profile-button button' onClick={logout}>Выйти из аккаунта</button>
                 </div>
 
                 <div className="my-courses">

@@ -48,7 +48,10 @@ export function MainPage() {
                 <p className='course-description'>{course.description}</p>
                 <p className='course-hours'>Время на прохождение: {course.hours}</p>
                 <p className='course-capacity'>Количество мест: {course.max_capacity}</p>
-                <Link to={`/course/${course.id}`} className="enroll-button">Записаться</Link >
+
+                <Link to={`/course/${course.id}`} className="enroll-button-link">
+                    <button className="enroll-button">Записаться</button>
+                </Link >
             </li>
         )
     })

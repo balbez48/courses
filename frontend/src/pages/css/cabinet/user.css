@@ -6,12 +6,10 @@
 }
 
 
-
 .cabinet-page {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     margin: 0 10% 0 10%;
     gap: 20px;
-    height: 100vh;
 }

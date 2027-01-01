@@ -16,10 +16,32 @@ interface Course {
     seats_free: number;
 }
 
+function PopularCard({course}: {course: Course}) {
+    const [clicked, setClicked] = useState(false);
+
+    return (
+        <li key={course.id} className="course-card">
+            <h2 className='course-name'>{course.name_course}</h2>
+            <p className='course-description'>{course.description}</p>
+            <p className='course-hours'>Время на прохождение: {course.hours}</p>
+            <p className='course-capacity'>Количество мест: {course.max_capacity}</p>
+
+            <div className="star-box">
+                <span className="enrolled-all-time">{course.enrolled}</span>
+                <button type="button" className="star-btn ${clicked ? 'clicked' : 'unclicked'}" onClick={() => setClicked(!clicked)}>
+                    <img src={clicked ? "/images/star-filled.svg" : "/images/star-outline.svg"} alt="star" className="star" />
+                </button>
+            </div>
+            <button className="enroll-button">Записаться</button>
+        </li>
+    )
+}
+
 export function CatalogPage() {
     const { token } = useAuth();
     const [courses, setCourses] = useState<Course[]>([])
     const [error, setError] = useState('');
+    
 
     useEffect(() => {
         if (!token) return;
@@ -37,28 +59,19 @@ export function CatalogPage() {
         loadCourses();
         
     }, [token])
+
+
     
     if (error) return <p style={{ color: 'red' }}>{error}</p>; 
-
-
-    const courseCards = courses.map((course) => {
-        return (
-            <li key={course.id} className="course-card">
-                <h2 className='course-name'>{course.name_course}</h2>
-                <p className='course-description'>{course.description}</p>
-                <p className='course-hours'>Время на прохождение: {course.hours}</p>
-                <p className='course-capacity'>Количество мест: {course.max_capacity}</p>
-                <button className="enroll-button">Записаться</button>
-            </li>
-        )
-    })
 
 
     return (
         <>  
             <h2 style={popularTitle}>Лучшие курсы</h2>
             <ul className="course-list">
-                { courseCards }
+                {courses.map((course) => (
+                    <PopularCard key={course.id} course={course} />
+                ))}
             </ul>
         </>
     )
